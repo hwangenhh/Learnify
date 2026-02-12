@@ -1,0 +1,557 @@
+@startuml Learntify_Class_Diagram
+
+' ============================================
+' BIỂU ĐỒ LỚP - HỆ THỐNG HỌC TRỰC TUYẾN LEARNIFY
+' ============================================
+
+skinparam classAttributeIconSize 0
+skinparam classFontSize 13
+skinparam classHeaderBackgroundColor #E8F5E9
+skinparam classBorderColor #388E3C
+skinparam arrowColor #1565C0
+skinparam packageBackgroundColor #FAFAFA
+skinparam packageBorderColor #90A4AE
+skinparam stereotypeFontSize 11
+skinparam defaultFontName "Segoe UI"
+
+title **Biểu Đồ Lớp - Hệ Thống Học Trực Tuyến Learnify**
+
+' ============================================
+' PACKAGE: QUẢN LÝ NGƯỜI DÙNG
+' ============================================
+package "Quản lý Người dùng" #F3E5F5 {
+
+    class User {
+        - id : INT <<PK>>
+        - full_name : VARCHAR(255)
+        - email : VARCHAR(255) <<UNIQUE>>
+        - password : VARCHAR(255)
+        - role : ENUM('student', 'teacher', 'admin')
+        - status : ENUM('active', 'inactive', 'banned')
+        - is_deleted : TINYINT
+        - created_at : DATETIME
+        --
+        + findByEmail(email) : User
+        + findById(id) : User
+        + createUser(fullName, email, password, role) : INT
+        + updateProfile(userId, data) : Result
+        + updateUserPassword(userId, newPassword) : Result
+        + getUserProfile(userId) : User
+        + getAllUsers() : User[]
+        + updateUserStatus(userId, status) : Result
+        + updateUserById(id, data) : Result
+        + deleteUserById(id) : Result
+        + getTeachersWithCourses() : User[]
+        + getUserSecrets(userId) : User
+    }
+
+    class AuthController {
+        + register(req, res) : Response
+        + login(req, res) : Response
+        + me(req, res) : Response
+        + logout(req, res) : Response
+        + forgotPassword(req, res) : Response
+        + googleLogin(req, res) : Response
+        - signToken(payload, remember) : String
+    }
+
+    class AuthMiddleware {
+        + authRequired(req, res, next) : void
+        + requireRole(...roles) : Middleware
+        + optionalAuth(req, res, next) : void
+    }
+}
+
+' ============================================
+' PACKAGE: QUẢN LÝ KHÓA HỌC
+' ============================================
+package "Quản lý Khóa học" #E3F2FD {
+
+    class Course {
+        - id : INT <<PK>>
+        - teacher_id : INT <<FK>>
+        - category_id : INT <<FK>>
+        - title : VARCHAR(255)
+        - description : TEXT
+        - price : DECIMAL(10,2)
+        - cover_image : VARCHAR(500)
+        - status : ENUM('draft', 'published', 'deleted')
+        - rejection_reason : TEXT
+        - created_at : DATETIME
+        - updated_at : DATETIME
+        --
+        + getAllCourses(excludeUserId, teacherId) : Course[]
+        + getCourseById(id) : Course
+        + getFeaturedCourses(limit) : Course[]
+        + getCoursesByCategory(categoryId) : Course[]
+        + createCourse(course) : Result
+        + updateCourse(id, course) : Result
+        + deleteCourse(id) : Result
+        + getAdminCourses() : Course[]
+        + updateCourseStatus(id, status, reason) : Result
+        + countEnrollments(courseId) : INT
+        + getCourseByIdIncludeDeleted(id) : Course
+        + hardDeleteCourse(id) : Result
+        + softDeleteCourse(id) : Result
+    }
+
+    class CourseCategory {
+        - id : INT <<PK>>
+        - name : VARCHAR(255)
+        - description : TEXT
+        - parent_id : INT <<FK>>
+        --
+        + getAllCategories() : CourseCategory[]
+        + createCategory(name, description, parent_id) : Result
+        + updateCategory(id, name, description, parent_id) : Result
+        + deleteCategory(id) : Result
+    }
+
+    class Lesson {
+        - id : INT <<PK>>
+        - course_id : INT <<FK>>
+        - title : VARCHAR(255)
+        - lesson_type : ENUM('video', 'text', 'quiz')
+        - content : TEXT
+        - video_url : VARCHAR(500)
+        - position : INT
+        - created_at : DATETIME
+    }
+}
+
+' ============================================
+' PACKAGE: ĐĂNG KÝ & THANH TOÁN
+' ============================================
+package "Đăng ký & Thanh toán" #FFF3E0 {
+
+    class Enrollment {
+        - id : INT <<PK>>
+        - user_id : INT <<FK>>
+        - course_id : INT <<FK>>
+        - status : ENUM('active', 'paid', 'pending', 'completed', 'dropped', 'rejected')
+        - order_code : VARCHAR(50)
+        - activation_code : VARCHAR(50)
+        - reject_reason : TEXT
+        - activated_at : DATETIME
+        - amount : DECIMAL(10,2)
+        - created_at : DATETIME
+        --
+        + getEnrollmentsByCourse(courseId) : Enrollment[]
+        + enrollCourse(userId, courseId) : Result
+        + updateEnrollmentStatus(enrollmentId, status) : Result
+        + checkUserEnrollment(userId, courseId) : Enrollment
+        + getEnrollmentsByUser(userId) : Enrollment[]
+    }
+
+    class EnrollmentController {
+        + checkEnrollment(req, res) : Response
+        + enrollCourse(req, res) : Response
+        + purchaseCourse(req, res) : Response
+        + listEnrollments(req, res) : Response
+        + getMyEnrollments(req, res) : Response
+        + getByCourse(req, res) : Response
+        + getPendingEnrollments(req, res) : Response
+        + approveEnrollment(req, res) : Response
+        + createPendingOrder(req, res) : Response
+        + getPendingOrders(req, res) : Response
+        + approveOrder(req, res) : Response
+        + rejectOrder(req, res) : Response
+        + activateCourse(req, res) : Response
+        + getMyOrders(req, res) : Response
+        + purchaseAndSendCode(req, res) : Response
+        - generateActivationCode() : String
+    }
+
+    class Withdrawal {
+        - id : INT <<PK>>
+        - teacher_id : INT <<FK>>
+        - amount : DECIMAL(10,2)
+        - status : ENUM('pending', 'approved', 'rejected')
+        - note : TEXT
+        - created_at : DATETIME
+    }
+
+    class SystemSettings {
+        - id : INT <<PK>>
+        - setting_key : VARCHAR(100) <<UNIQUE>>
+        - setting_value : VARCHAR(255)
+    }
+
+    class FinancialModel {
+        + getGlobalStats() : Object
+        + getAllWithdrawals() : Withdrawal[]
+        + updateWithdrawalStatus(id, status, note) : Result
+        + getSettings() : Object
+        + updateSetting(key, value) : Result
+    }
+}
+
+' ============================================
+' PACKAGE: TIẾN ĐỘ HỌC TẬP
+' ============================================
+package "Tiến độ Học tập" #E8F5E9 {
+
+    class LessonProgress {
+        - id : INT <<PK>>
+        - user_id : INT <<FK>>
+        - lesson_id : INT <<FK>>
+        - course_id : INT <<FK>>
+        - completed : TINYINT
+        - completed_at : DATETIME
+        - watch_time : INT
+        - video_progress : DECIMAL(5,2)
+        - video_duration : DECIMAL(10,2)
+        --
+        + markLessonComplete(userId, lessonId, courseId) : Result
+        + markLessonIncomplete(userId, lessonId) : Result
+        + updateWatchTime(userId, lessonId, courseId, watchTime) : Result
+        + getCourseProgress(userId, courseId) : LessonProgress[]
+        + getCourseProgressSummary(userId, courseId) : Object
+        + getMultiCourseProgress(userId, courseIds) : Object[]
+        + isLessonCompleted(userId, lessonId) : Boolean
+        + updateVideoProgress(userId, lessonId, courseId, videoProgress, videoDuration) : Result
+        + getDetailedCourseProgress(userId, courseId) : Object[]
+        + getUserQuizStatus(userId, lessonId) : Object
+    }
+}
+
+' ============================================
+' PACKAGE: HỆ THỐNG QUIZ
+' ============================================
+package "Hệ thống Quiz" #FCE4EC {
+
+    class Quiz {
+        - id : INT <<PK>>
+        - lesson_id : INT <<FK>>
+        - title : VARCHAR(255)
+        - description : TEXT
+        - time_limit : INT
+        - pass_score : INT
+        - is_active : TINYINT
+        --
+        + getAll() : Quiz[]
+        + getById(id) : Quiz
+        + getByCourse(courseId) : Quiz[]
+        + getByLesson(lessonId) : Quiz[]
+        + create(data) : Result
+        + update(id, data) : Result
+        + delete(id) : Result
+    }
+
+    class QuizQuestion {
+        - id : INT <<PK>>
+        - quiz_id : INT <<FK>>
+        - question_text : TEXT
+        - question_type : ENUM('single', 'multiple')
+        - order_index : INT
+        - points : INT
+        --
+        + getByQuiz(quizId) : QuizQuestion[]
+        + getById(id) : QuizQuestion
+        + create(data) : Result
+        + update(id, data) : Result
+        + delete(id) : Result
+    }
+
+    class QuizOption {
+        - id : INT <<PK>>
+        - question_id : INT <<FK>>
+        - option_text : TEXT
+        - is_correct : TINYINT
+        - order_index : INT
+        --
+        + getByQuestion(questionId) : QuizOption[]
+        + create(data) : Result
+        + update(id, data) : Result
+        + delete(id) : Result
+    }
+
+    class QuizAttempt {
+        - id : INT <<PK>>
+        - user_id : INT <<FK>>
+        - quiz_id : INT <<FK>>
+        - score : DECIMAL(5,2)
+        - total_questions : INT
+        - correct_answers : INT
+        - started_at : DATETIME
+        - finished_at : DATETIME
+        --
+        + create(userId, quizId) : Result
+        + getById(id) : QuizAttempt
+        + getByUser(userId) : QuizAttempt[]
+        + getByQuizAndUser(quizId, userId) : QuizAttempt[]
+        + updateScore(attemptId, score, totalQuestions, correctAnswers) : Result
+    }
+
+    class QuizAttemptAnswer {
+        - id : INT <<PK>>
+        - attempt_id : INT <<FK>>
+        - question_id : INT <<FK>>
+        - option_id : INT <<FK>>
+        - is_correct : TINYINT
+        --
+        + saveAnswer(attemptId, questionId, optionId, isCorrect) : Result
+        + getByAttempt(attemptId) : QuizAttemptAnswer[]
+    }
+}
+
+' ============================================
+' PACKAGE: HỎI ĐÁP & ĐÁNH GIÁ
+' ============================================
+package "Hỏi đáp & Đánh giá" #FFFDE7 {
+
+    class Question {
+        - id : INT <<PK>>
+        - course_id : INT <<FK>>
+        - user_id : INT <<FK>>
+        - content : TEXT
+        - created_at : DATETIME
+        --
+        + createQuestion(courseId, userId, content) : INT
+        + getQuestionsByCourse(courseId) : Question[]
+        + getQuestionsForTeacher() : Question[]
+        + isTeacherOfQuestion(questionId, userId) : Boolean
+    }
+
+    class Answer {
+        - id : INT <<PK>>
+        - question_id : INT <<FK>>
+        - user_id : INT <<FK>>
+        - content : TEXT
+        - created_at : DATETIME
+        --
+        + createAnswer(questionId, userId, content) : INT
+        + getAnswerById(answerId) : Answer
+        + updateAnswer(answerId, content) : Boolean
+        + deleteAnswer(answerId) : Boolean
+    }
+
+    class Review {
+        - id : INT <<PK>>
+        - course_id : INT <<FK>>
+        - user_id : INT <<FK>>
+        - rating : INT
+        - comment : TEXT
+        - created_at : DATETIME
+        - updated_at : DATETIME
+        --
+        + getReviewsByCourse(courseId) : Object
+        + createReview(courseId, userId, rating, comment) : Result
+        + deleteReview(reviewId) : Result
+        + getUserReview(userId, courseId) : Review
+    }
+}
+
+' ============================================
+' PACKAGE: BLOG
+' ============================================
+package "Quản lý Blog" #E0F7FA {
+
+    class BlogPost {
+        - id : INT <<PK>>
+        - author_id : INT <<FK>>
+        - title : VARCHAR(255)
+        - slug : VARCHAR(255)
+        - content : TEXT
+        - thumbnail : VARCHAR(500)
+        - status : ENUM('draft', 'published')
+        - created_at : DATETIME
+        --
+        + getAll() : BlogPost[]
+        + create(post) : Result
+        + update(id, post) : Result
+        + delete(id) : Result
+        + updateStatus(id, status) : Result
+    }
+}
+
+' ============================================
+' PACKAGE: CHATBOT
+' ============================================
+package "Chatbot AI" #F3E5F5 {
+
+    class ChatSession {
+        - id : INT <<PK>>
+        - user_id : INT <<FK>>
+        - source : VARCHAR(50)
+        - created_at : DATETIME
+        - ended_at : DATETIME
+        --
+        + create(userId, source) : ChatSession
+        + findById(id) : ChatSession
+        + getByUser(userId) : ChatSession[]
+        + endSession(id) : Boolean
+    }
+
+    class ChatMessage {
+        - id : INT <<PK>>
+        - session_id : INT <<FK>>
+        - sender : ENUM('user', 'bot')
+        - content : TEXT
+        - meta : JSON
+        - created_at : DATETIME
+        --
+        + create(sessionId, sender, content, meta) : ChatMessage
+        + getBySession(sessionId) : ChatMessage[]
+    }
+}
+
+' ============================================
+' PACKAGE: THÔNG BÁO
+' ============================================
+package "Hệ thống Thông báo" #FBE9E7 {
+
+    class Notification {
+        - id : INT <<PK>>
+        - user_id : INT <<FK>>
+        - sender_id : INT <<FK>>
+        - course_id : INT <<FK>>
+        - title : VARCHAR(255)
+        - content : TEXT
+        - type : ENUM('announcement', 'system')
+        - is_read : TINYINT
+        - read_at : DATETIME
+        - created_at : DATETIME
+        --
+        + createNotification(teacherId, courseId, title, content) : INT
+        + getNotificationsByUser(userId) : Notification[]
+        + markAsRead(notificationId, userId) : Boolean
+        + markAllAsRead(userId) : INT
+        + countUnread(userId) : INT
+    }
+}
+
+' ============================================
+' PACKAGE: DỊCH VỤ
+' ============================================
+package "Dịch vụ" #ECEFF1 {
+
+    class EmailService {
+        - transporter : Transporter
+        - testAccountInfo : Object
+        --
+        + initTransporter() : Transporter
+        + sendNewPasswordEmail(toEmail, userName, newPassword) : Object
+        + sendActivationCodeEmail(toEmail, userName, activationCode, orderCode) : Object
+        + getTestAccountInfo() : Object
+    }
+
+    class SearchController {
+        + indexCourses(req, res) : Response
+        + semanticSearch(req, res) : Response
+        + keywordSearch(req, res) : Response
+        + getIndexStatus(req, res) : Response
+        - cosineSimilarity(vecA, vecB) : Number
+        - createEmbedding(text) : Number[]
+        - loadEmbeddings() : Object
+        - saveEmbeddings(embeddings) : void
+    }
+
+    class TeacherStatsController {
+        + getTeacherStats(req, res) : Response
+        + getTeacherCourses(req, res) : Response
+        + getRecentStudents(req, res) : Response
+    }
+}
+
+' ============================================
+' MỐI QUAN HỆ (RELATIONSHIPS)
+' ============================================
+
+' --- User relationships ---
+User "1" -- "0..*" Course : tạo/giảng dạy >
+User "1" -- "0..*" Enrollment : đăng ký >
+User "1" -- "0..*" BlogPost : viết >
+User "1" -- "0..*" Review : đánh giá >
+User "1" -- "0..*" Question : đặt câu hỏi >
+User "1" -- "0..*" Answer : trả lời >
+User "1" -- "0..*" ChatSession : tạo phiên >
+User "1" -- "0..*" Notification : nhận thông báo >
+User "1" -- "0..*" QuizAttempt : làm bài quiz >
+User "1" -- "0..*" LessonProgress : theo dõi tiến độ >
+User "1" -- "0..*" Withdrawal : yêu cầu rút tiền >
+
+' --- Course relationships ---
+Course "0..*" -- "1" CourseCategory : thuộc danh mục >
+Course "1" -- "0..*" Lesson : bao gồm >
+Course "1" -- "0..*" Enrollment : có đăng ký >
+Course "1" -- "0..*" Review : nhận đánh giá >
+Course "1" -- "0..*" Question : có câu hỏi >
+Course "1" -- "0..*" Notification : liên quan >
+
+' --- CourseCategory self-reference ---
+CourseCategory "0..1" -- "0..*" CourseCategory : danh mục cha >
+
+' --- Lesson relationships ---
+Lesson "1" -- "0..*" Quiz : chứa quiz >
+Lesson "1" -- "0..*" LessonProgress : có tiến độ >
+
+' --- Quiz relationships ---
+Quiz "1" -- "0..*" QuizQuestion : bao gồm câu hỏi >
+Quiz "1" -- "0..*" QuizAttempt : có lần thử >
+
+' --- QuizQuestion relationships ---
+QuizQuestion "1" -- "0..*" QuizOption : có lựa chọn >
+QuizQuestion "1" -- "0..*" QuizAttemptAnswer : có câu trả lời >
+
+' --- QuizAttempt relationships ---
+QuizAttempt "1" -- "0..*" QuizAttemptAnswer : bao gồm >
+
+' --- QuizOption relationship ---
+QuizOption "1" -- "0..*" QuizAttemptAnswer : được chọn >
+
+' --- Question - Answer ---
+Question "1" -- "0..*" Answer : có câu trả lời >
+
+' --- ChatSession - ChatMessage ---
+ChatSession "1" -- "0..*" ChatMessage : chứa tin nhắn >
+
+' --- Controller dependencies ---
+AuthController ..> User : <<uses>>
+AuthController ..> AuthMiddleware : <<uses>>
+AuthController ..> EmailService : <<uses>>
+EnrollmentController ..> Enrollment : <<uses>>
+EnrollmentController ..> EmailService : <<uses>>
+SearchController ..> Course : <<searches>>
+TeacherStatsController ..> Course : <<queries>>
+TeacherStatsController ..> Enrollment : <<queries>>
+FinancialModel ..> Withdrawal : <<manages>>
+FinancialModel ..> SystemSettings : <<reads>>
+
+' ============================================
+' GHI CHÚ
+' ============================================
+note bottom of User
+  **Vai trò (Roles):**
+  - Student: Học viên
+  - Teacher: Giảng viên
+  - Admin: Quản trị viên
+  
+  Soft delete qua cột is_deleted
+end note
+
+note bottom of Course
+  **Trạng thái:**
+  - draft: Bản nháp (chờ xuất bản)
+  - published: Đang hoạt động
+  - deleted: Đã xóa (soft delete)
+  
+  Hỗ trợ hard delete (Admin only)
+end note
+
+note bottom of Enrollment
+  **Luồng thanh toán:**
+  1. User mua → pending
+  2. Admin duyệt → paid (gửi mã kích hoạt)
+  3. User nhập mã → active
+  4. Hoàn thành → completed
+end note
+
+note right of Quiz
+  **Quiz Logic:**
+  - Tự động pass nếu score >= pass_score
+  - Video auto-complete nếu xem >= 90%
+  - Hỗ trợ single & multiple choice
+end note
+
+@enduml

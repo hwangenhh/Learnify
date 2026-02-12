@@ -1,0 +1,464 @@
+/* =========================================================
+   0) BASE & VARIABLES
+========================================================= */
+
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap');
+
+:root {
+  --brand-1: #6a11cb;
+  --brand-2: #2575fc;
+  --ink: #0f172a;
+  --muted: #6b7280;
+  --line: #e5e7eb;
+  --bg: #f7f8fb;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: 'Inter', sans-serif;
+  color: var(--ink);
+  background: var(--bg);
+}
+
+.container {
+  width: 90%;
+  max-width: 1200px;
+  margin: auto;
+}
+
+
+
+/* =========================================================
+   1) NAVBAR (đồng nhất với index.html)
+========================================================= */
+
+.navbar {
+  background: #fff;
+  padding: 0.8rem 0;
+  border-bottom: 1px solid var(--line);
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+
+.nav-content {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+/* Logo */
+.logo a {
+  display: flex;
+  align-items: center;
+  text-decoration: none;
+  color: inherit;
+}
+
+.logo-icon {
+  width: 38px;
+  height: 38px;
+  object-fit: contain;
+  border-radius: 10px;
+  margin-right: 10px;
+}
+
+.logo-text {
+  font-size: 1.125rem;
+  font-weight: 800;
+  color: var(--ink);
+  letter-spacing: 0.3px;
+}
+
+/* Menu */
+nav ul,
+.nav-menu {
+  list-style: none;
+  display: flex;
+  gap: 1.5rem;
+  margin: 0;
+  padding: 0;
+  align-items: center;
+  height: 38px;
+}
+
+.nav-menu li {
+  display: flex;
+  align-items: center;
+  height: 100%;
+}
+
+nav a,
+.nav-menu a {
+  text-decoration: none;
+  color: #111827;
+  font-weight: 600;
+  transition: color 0.2s;
+  white-space: nowrap;
+  display: flex;
+  align-items: center;
+  height: 38px;
+}
+
+nav a:hover,
+nav a.active,
+.nav-menu a:hover,
+.nav-menu a.active {
+  color: var(--brand-2);
+}
+
+/* Student Menu Link - "Khóa học của tôi" button */
+.student-menu-link {
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 0 14px;
+  height: 38px;
+  background: linear-gradient(135deg, var(--brand-1), var(--brand-2));
+  color: #fff !important;
+  border-radius: 8px;
+  font-weight: 600;
+  font-size: 0.9rem;
+  transition: all 0.2s;
+  text-decoration: none;
+}
+
+.student-menu-link:hover {
+  opacity: 0.9;
+  transform: translateY(-1px);
+  color: #fff !important;
+}
+
+/* Nav actions alignment */
+.nav-actions {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-left: auto;
+  flex-shrink: 0;
+  height: 38px;
+}
+
+/* User widget alignment */
+#userWidget {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+  height: 38px;
+}
+
+.user-name-link {
+  max-width: 200px;
+  display: inline-flex;
+  align-items: center;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  height: 38px;
+}
+
+/* Search & Button */
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.actions input {
+  padding: 0.5rem 0.8rem;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  font-size: 0.95rem;
+  outline: none;
+  transition: all 0.2s;
+}
+
+.actions input:focus {
+  border-color: var(--brand-2);
+  box-shadow: 0 0 0 3px rgba(37, 117, 252, .15);
+}
+
+.btn-signin {
+  display: inline-block;
+  padding: 0.5rem 1rem;
+  background: #111827;
+  color: #fff;
+  border-radius: 10px;
+  text-decoration: none;
+  font-weight: 700;
+  transition: background 0.2s;
+}
+
+.btn-signin:hover {
+  background: #0b1220;
+}
+
+
+/* ===== Search có icon ===== */
+.search {
+  position: relative;
+}
+
+.search input {
+  padding: 0.5rem 0.8rem;
+  padding-left: 38px;
+  /* chừa khoảng icon */
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  font-size: .95rem;
+  background: #fff;
+  outline: none;
+  transition: border-color .2s, box-shadow .2s;
+}
+
+.search input:focus {
+  border-color: var(--brand-2);
+  box-shadow: 0 0 0 3px rgba(37, 117, 252, .12);
+}
+
+.search-icon {
+  position: absolute;
+  left: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 18px;
+  height: 18px;
+  opacity: 0.6;
+  pointer-events: none;
+}
+
+/* Flaticon icon in search */
+.search .fi {
+  position: absolute;
+  left: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 14px;
+  color: #6b7280;
+  pointer-events: none;
+}
+
+/* ===== Icon nút (heart + cart) ===== */
+.icon-btn {
+  width: 38px;
+  height: 38px;
+  display: grid;
+  place-items: center;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  cursor: pointer;
+  transition: background .2s, border-color .2s;
+  text-decoration: none;
+  color: #374151;
+}
+
+.icon-btn img {
+  width: 18px;
+  height: 18px;
+  opacity: 0.9;
+}
+
+.icon-btn .fi {
+  font-size: 16px;
+}
+
+.icon-btn:hover {
+  background: #f9fafb;
+  border-color: #dfe5f2;
+}
+
+.icon-btn {
+  position: relative;
+}
+
+.badge {
+  position: absolute;
+  top: -8px;
+  right: -8px;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: 10px;
+  background: linear-gradient(135deg, var(--brand-1), var(--brand-2));
+  color: #fff;
+  font-size: 12px;
+  font-weight: 700;
+  display: grid;
+  place-items: center;
+  box-shadow: 0 6px 16px rgba(37, 117, 252, .35);
+}
+
+
+/* =========================================================
+   2) HERO SECTION
+========================================================= */
+
+.hero {
+  background: linear-gradient(135deg, var(--brand-1), var(--brand-2));
+  color: #fff;
+  padding: 80px 0;
+  text-align: center;
+}
+
+.hero h1 {
+  font-size: 42px;
+  font-weight: 800;
+  margin-bottom: 15px;
+}
+
+.hero p {
+  font-size: 18px;
+  opacity: 0.95;
+}
+
+
+
+/* =========================================================
+   3) STORY SECTION
+========================================================= */
+
+.story {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 80px auto;
+  gap: 40px;
+}
+
+.story-text {
+  flex: 1;
+}
+
+.story-text h2 {
+  font-size: 28px;
+  margin-bottom: 15px;
+}
+
+.story-text p {
+  margin-bottom: 15px;
+  color: #555;
+}
+
+.story-image img {
+  width: 100%;
+  border-radius: 12px;
+  flex: 1;
+}
+
+
+
+/* =========================================================
+   4) MISSION & VISION
+========================================================= */
+
+.mission {
+  text-align: center;
+  margin: 80px auto;
+}
+
+.mission h2 {
+  font-size: 28px;
+  margin-bottom: 30px;
+}
+
+.mission-cards {
+  display: flex;
+  justify-content: center;
+  gap: 30px;
+}
+
+.card {
+  background: #f9fafb;
+  padding: 25px;
+  border-radius: 12px;
+  width: 45%;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05);
+}
+
+.card h3 {
+  color: var(--brand-2);
+  margin-bottom: 10px;
+}
+
+
+
+/* =========================================================
+   5) STATS
+========================================================= */
+
+.stats {
+  display: flex;
+  justify-content: space-around;
+  text-align: center;
+  margin: 60px auto;
+}
+
+.stat h2 {
+  font-size: 36px;
+  color: var(--brand-2);
+}
+
+.stat p {
+  color: #666;
+}
+
+
+
+/* =========================================================
+   6) TEAM SECTION
+========================================================= */
+
+.team {
+  margin: 80px auto;
+  text-align: center;
+}
+
+.team h2 {
+  font-size: 28px;
+  margin-bottom: 40px;
+}
+
+.team-members {
+  display: flex;
+  justify-content: center;
+  gap: 40px;
+}
+
+.member img {
+  width: 120px;
+  height: 120px;
+  border-radius: 50%;
+  margin-bottom: 15px;
+}
+
+.member h3 {
+  font-size: 18px;
+  margin-bottom: 5px;
+  color: #333;
+}
+
+.member p {
+  color: #666;
+}
+
+
+
+/* =========================================================
+   7) FOOTER
+========================================================= */
+
+.footer {
+  background: #111827;
+  color: white;
+  text-align: center;
+  padding: 20px;
+  margin-top: 50px;
+}

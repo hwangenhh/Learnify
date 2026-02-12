@@ -1,0 +1,63 @@
+{
+  "id": 1,
+  "title": "Lập trình Web với React",
+  "subtitle": "Xây dựng ứng dụng web hiện đại với React và hệ sinh thái",
+  "description": "Khoá học giúp bạn nắm vững component, state, props, hook, routing, tối ưu hiệu năng và triển khai.",
+  "price": 1299000,
+  "discount_price": 1099000,
+  "instructor": "Nguyễn Văn A",
+  "rating": 4.8,
+  "students": 1234,
+  "reviews": 456,
+  "duration_hours": 12,
+  "thumbnail": "https://picsum.photos/seed/reactcourse/960/540",
+  "preview_url": "https://youtu.be/NclbvXqvnyA?si=5aRNw4mHzTB2xGkE",
+  "language": "vi",
+  "chapters": [
+    {
+      "id": 1,
+      "title": "Chương 1: Giới thiệu",
+      "lessons": [
+        {
+          "id": 1,
+          "title": "Bài 1.1: Khái niệm cơ bản về React",
+          "type": "video",
+          "video_url": "https://www.youtube.com/embed/dQw4w9WgXcQ",
+          "duration": "15:30"
+        },
+        {
+          "id": 2,
+          "title": "Bài 1.2: Tài liệu tham khảo",
+          "type": "article",
+          "content": "https://react.dev/learn"
+        },
+        {
+          "id": 3,
+          "title": "Bài 1.3: Bài trắc nghiệm nhanh",
+          "type": "quiz",
+          "questions_count": 5
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "title": "Chương 2: Thực hành",
+      "lessons": [
+        {
+          "id": 4,
+          "title": "Bài 2.1: Tạo component đầu tiên",
+          "type": "video",
+          "video_url": "https://www.youtube.com/embed/kVeOpcw4GWY",
+          "duration": "20:45"
+        },
+        {
+          "id": 5,
+          "title": "Bài 2.2: State và Props",
+          "type": "video",
+          "video_url": "https://www.youtube.com/embed/Ke90Tje7VS0",
+          "duration": "25:00"
+        }
+      ]
+    }
+  ]
+}

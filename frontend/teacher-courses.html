@@ -1,0 +1,1532 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Khóa học của tôi | Learnify</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn-uicons.flaticon.com/uicons-regular-rounded/css/uicons-regular-rounded.css">
+    <style>
+        :root {
+            --brand-1: #6a11cb;
+            --brand-2: #2575fc;
+            --sidebar-width: 260px;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #fafafa;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        /* ========== SIDEBAR ========== */
+        .sidebar {
+            position: fixed;
+            left: 0;
+            top: 0;
+            width: var(--sidebar-width);
+            height: 100vh;
+            background: #fff;
+            border-right: 1px solid #dbdbdb;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            z-index: 100;
+        }
+
+        .sidebar-logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 10px 12px;
+            margin-bottom: 30px;
+            text-decoration: none;
+        }
+
+        .sidebar-logo img {
+            width: 36px;
+            height: 36px;
+        }
+
+        .sidebar-logo span {
+            font-size: 1.5rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, var(--brand-1), var(--brand-2));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .sidebar-menu {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .menu-item {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            padding: 14px 16px;
+            border-radius: 12px;
+            text-decoration: none;
+            color: #262626;
+            font-size: 1rem;
+            transition: all 0.2s;
+        }
+
+        .menu-item:hover {
+            background: #f5f5f5;
+        }
+
+        .menu-item.active {
+            background: linear-gradient(135deg, #667eea15, #764ba215);
+            font-weight: 700;
+        }
+
+        .menu-item.active .menu-icon {
+            color: var(--brand-1);
+        }
+
+        .menu-icon {
+            font-size: 1.5rem;
+            width: 28px;
+            text-align: center;
+        }
+
+        .menu-label {
+            font-weight: 500;
+        }
+
+        .sidebar-footer {
+            padding-top: 20px;
+            border-top: 1px solid #dbdbdb;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px;
+            border-radius: 12px;
+            cursor: pointer;
+        }
+
+        .user-info:hover {
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        /* Dropdown Menu */
+        .user-dropdown {
+            position: absolute;
+            bottom: 100%;
+            left: 0;
+            width: 100%;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 -4px 12px rgba(0, 0, 0, 0.15);
+            padding: 8px 0;
+            display: none;
+            z-index: 100;
+            margin-bottom: 12px;
+            animation: slideUp 0.2s ease-out;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .user-dropdown.show {
+            display: block;
+        }
+
+        .dropdown-item {
+            padding: 12px 20px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            color: #333;
+            font-size: 0.95rem;
+            cursor: pointer;
+            transition: background 0.2s;
+            text-decoration: none;
+        }
+
+        .dropdown-item:hover {
+            background: #f3f4f6;
+        }
+
+        .dropdown-item.logout {
+            color: #ef4444;
+            border-top: 1px solid #eee;
+        }
+
+        .dropdown-item i {
+            font-size: 1.2rem;
+            width: 24px;
+            text-align: center;
+        }
+
+        .user-avatar {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--brand-1), var(--brand-2));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #fff;
+            font-weight: 700;
+            font-size: 1.1rem;
+        }
+
+        .user-name {
+            font-weight: 600;
+            font-size: 0.95rem;
+            color: #262626;
+        }
+
+        .user-role {
+            font-size: 0.8rem;
+            color: #8e8e8e;
+        }
+
+        /* ========== MAIN CONTENT ========== */
+        .main-content {
+            margin-left: var(--sidebar-width);
+            padding: 30px 40px;
+            min-height: 100vh;
+        }
+
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+
+        .page-title {
+            font-size: 1.75rem;
+            font-weight: 700;
+            color: #262626;
+        }
+
+        .page-subtitle {
+            color: #8e8e8e;
+            margin-top: 4px;
+        }
+
+        .btn-create {
+            background: linear-gradient(135deg, var(--brand-1), var(--brand-2));
+            color: #fff;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 10px;
+            font-weight: 600;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: opacity 0.2s;
+        }
+
+        .btn-create:hover {
+            opacity: 0.9;
+            color: #fff;
+        }
+
+        /* Courses Grid */
+        .courses-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 24px;
+        }
+
+        .course-card {
+            background: #fff;
+            border: 1px solid #dbdbdb;
+            border-radius: 16px;
+            overflow: hidden;
+            transition: all 0.3s;
+        }
+
+        .course-card:hover {
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            transform: translateY(-4px);
+        }
+
+        .course-image {
+            width: 100%;
+            height: 160px;
+            object-fit: cover;
+            background: #efefef;
+        }
+
+        .course-body {
+            padding: 20px;
+        }
+
+        .course-category {
+            display: inline-block;
+            padding: 4px 10px;
+            background: linear-gradient(135deg, var(--brand-1), var(--brand-2));
+            color: #fff;
+            font-size: 0.75rem;
+            font-weight: 600;
+            border-radius: 20px;
+            margin-bottom: 10px;
+        }
+
+        .course-title {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: #262626;
+            margin-bottom: 8px;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .course-desc {
+            font-size: 0.9rem;
+            color: #8e8e8e;
+            margin-bottom: 15px;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .course-stats {
+            display: flex;
+            gap: 16px;
+            margin-bottom: 15px;
+            font-size: 0.85rem;
+            color: #666;
+        }
+
+        .course-stats span {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .course-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-top: 15px;
+            border-top: 1px solid #efefef;
+        }
+
+        .course-price {
+            font-size: 1.1rem;
+            font-weight: 800;
+            color: #d32f2f;
+        }
+
+        .course-price.free {
+            color: #22c55e;
+        }
+
+        .course-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .btn-action {
+            width: 36px;
+            height: 36px;
+            border-radius: 8px;
+            border: 1px solid #dbdbdb;
+            background: #fff;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+        }
+
+        .btn-action.edit:hover {
+            background: var(--brand-1);
+            color: #fff;
+            border-color: var(--brand-1);
+        }
+
+        .btn-action.delete:hover {
+            background: #ef4444;
+            color: #fff;
+            border-color: #ef4444;
+        }
+
+        .badge-status {
+            position: absolute;
+            top: 12px;
+            right: 12px;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        .badge-published {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .badge-draft {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .course-card-wrapper {
+            position: relative;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 80px 20px;
+            color: #8e8e8e;
+            grid-column: 1 / -1;
+        }
+
+        .empty-icon {
+            font-size: 4rem;
+            margin-bottom: 20px;
+        }
+
+        /* Modal */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.5);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+        }
+
+        .modal-overlay.open {
+            display: flex;
+        }
+
+        .modal-content {
+            background: #fff;
+            border-radius: 16px;
+            width: 90%;
+            max-width: 500px;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .modal-header {
+            padding: 20px 24px;
+            border-bottom: 1px solid #efefef;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-header h3 {
+            font-size: 1.2rem;
+            font-weight: 700;
+        }
+
+        .close-modal {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: #666;
+        }
+
+        .modal-body {
+            padding: 24px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #262626;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 12px 14px;
+            border: 1px solid #dbdbdb;
+            border-radius: 10px;
+            font-size: 0.95rem;
+        }
+
+        .form-group textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        .form-actions {
+            display: flex;
+            gap: 12px;
+            justify-content: flex-end;
+            padding: 20px 24px;
+            border-top: 1px solid #efefef;
+        }
+
+        .btn-cancel {
+            padding: 12px 24px;
+            border: 1px solid #dbdbdb;
+            border-radius: 10px;
+            background: #fff;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        .btn-submit {
+            padding: 12px 24px;
+            background: linear-gradient(135deg, var(--brand-1), var(--brand-2));
+            color: #fff;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .sidebar {
+                width: 80px;
+                padding: 15px;
+            }
+
+            .sidebar-logo span,
+            .menu-label,
+            .user-name,
+            .user-role {
+                display: none;
+            }
+
+            .main-content {
+                margin-left: 80px;
+                padding: 20px;
+            }
+
+            .courses-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Pagination */
+        .pagination-container {
+            margin-top: 30px;
+            text-align: center;
+        }
+
+        .pagination-info {
+            color: #8e8e8e;
+            font-size: 14px;
+            margin-bottom: 16px;
+        }
+
+        .pagination {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 4px;
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        .pagination li {
+            display: inline-block;
+        }
+
+        .pagination .page-btn {
+            min-width: 36px;
+            height: 36px;
+            border: 1px solid #dbdbdb;
+            background: #fff;
+            color: #262626;
+            font-size: 14px;
+            font-weight: 500;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0 10px;
+        }
+
+        .pagination .page-btn:hover:not(:disabled):not(.active) {
+            background: #f5f5f5;
+            border-color: var(--brand-1);
+            color: var(--brand-1);
+        }
+
+        .pagination .page-btn.active {
+            background: linear-gradient(135deg, var(--brand-1), var(--brand-2));
+            color: #fff;
+            border-color: transparent;
+        }
+
+        .pagination .page-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        /* Delete Modal Extensions */
+        .delete-info-box {
+            background: #f0fdf4;
+            border: 1px solid #bcf0da;
+            border-radius: 12px;
+            padding: 16px;
+            margin-bottom: 20px;
+        }
+
+        .delete-info-item {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 4px;
+            font-size: 0.95rem;
+        }
+
+        .delete-info-label {
+            color: #4b5563;
+            font-weight: 600;
+        }
+
+        .delete-info-value {
+            color: #1f2937;
+            font-weight: 700;
+        }
+
+        .can-delete-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            color: #059669;
+            font-size: 0.9rem;
+            margin-top: 8px;
+            font-weight: 600;
+        }
+
+        .delete-option {
+            display: flex;
+            padding: 16px;
+            border: 1px solid #dbdbdb;
+            border-radius: 12px;
+            margin-bottom: 12px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .delete-option:hover {
+            background: #f9fafb;
+            border-color: var(--brand-1);
+        }
+
+        .delete-option input[type="radio"] {
+            margin-right: 16px;
+            width: 20px;
+            height: 20px;
+            accent-color: var(--brand-1);
+        }
+
+        .delete-option-content h4 {
+            font-size: 1rem;
+            font-weight: 700;
+            margin-bottom: 4px;
+            color: #262626;
+        }
+
+        .delete-option-content p {
+            font-size: 0.85rem;
+            color: #6b7280;
+            margin: 0;
+            line-height: 1.4;
+        }
+
+        .delete-option.disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            background: #f3f4f6;
+        }
+
+        .delete-option.disabled:hover {
+            border-color: #dbdbdb;
+        }
+    </style>
+</head>
+
+<body>
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+        <a href="index.html" class="sidebar-logo">
+            <img src="/HINH_ANH/logo.png" alt="Learnify">
+            <span>Learnify</span>
+        </a>
+
+        <nav class="sidebar-menu">
+            <!-- TEACHER SECTION -->
+            <div id="teacherSection">
+                <a href="teacher-dashboard.html" class="menu-item">
+                    <span class="menu-icon">📊</span>
+                    <span class="menu-label">Thống kê bán hàng</span>
+                </a>
+                <a href="teacher-courses.html" class="menu-item active">
+                    <span class="menu-icon">📚</span>
+                    <span class="menu-label">Khóa học</span>
+                </a>
+                <a href="teacher-qa.html" class="menu-item">
+                    <span class="menu-icon">💬</span>
+                    <span class="menu-label">Q&A</span>
+                </a>
+            </div>
+
+            <!-- ADMIN ONLY SECTION -->
+            <div id="adminSection" style="display: none;">
+                <div class="menu-divider"
+                    style="padding: 15px 12px 5px; font-size: 0.75rem; font-weight: 700; color: #8e8e8e; text-transform: uppercase; letter-spacing: 1px;">
+                    Admin</div>
+                <a href="admin-content.html" class="menu-item">
+                    <span class="menu-icon">📂</span>
+                    <span class="menu-label">Nội dung & Kiểm duyệt</span>
+                </a>
+                <a href="admin-users.html" class="menu-item">
+                    <span class="menu-icon">👥</span>
+                    <span class="menu-label">Quản lý người dùng</span>
+                </a>
+                <!-- <a href="admin-payments.html" class="menu-item">
+                    <span class="menu-icon">💳</span>
+                    <span class="menu-label">Quản lý tài chính</span>
+                </a> -->
+            </div>
+        </nav>
+
+        <div class="sidebar-footer">
+            <div class="user-info" id="userInfoBtn" style="cursor: pointer; position: relative;">
+                <div class="user-avatar" id="userAvatar">T</div>
+                <div>
+                    <div class="user-name" id="userName">Teacher</div>
+                    <div class="user-role">Giảng viên</div>
+                </div>
+                <!-- Dropdown Menu -->
+                <div class="user-dropdown" id="userDropdown">
+                    <div class="dropdown-item" onclick="showProfileInfo()">
+                        <i class="fi fi-rr-user"></i> Thông tin tài khoản
+                    </div>
+                    <div class="dropdown-item logout" onclick="handleLogout()">
+                        <i class="fi fi-rr-sign-out-alt"></i> Đăng xuất
+                    </div>
+                </div>
+            </div>
+        </div>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content">
+        <div class="page-header">
+            <div>
+                <h1 class="page-title">📚 Khóa học của tôi</h1>
+                <p class="page-subtitle">Quản lý các khóa học bạn đã tạo</p>
+            </div>
+            <div style="display: flex; gap: 12px;">
+                <button class="btn-create"
+                    style="background: #fff; border: 2px solid var(--brand-1); color: var(--brand-1);"
+                    onclick="openUploadModal()">
+                    <i class="fi fi-rr-file-upload"></i>
+                    Upload tài liệu
+                </button>
+                <button class="btn-create" onclick="openCreateModal()">
+                    <i class="fi fi-rr-plus"></i>
+                    Tạo khóa học mới
+                </button>
+            </div>
+        </div>
+
+        <!-- Courses Grid -->
+        <div class="courses-grid" id="coursesGrid">
+            <div class="empty-state">
+                <div class="empty-icon">📚</div>
+                <p>Đang tải khóa học...</p>
+            </div>
+        </div>
+
+        <!-- Pagination -->
+        <div class="pagination-container">
+            <div class="pagination-info" id="paginationInfo">Hiển thị 0-0 trong tổng số 0 khóa học</div>
+            <ul class="pagination" id="pagination"></ul>
+        </div>
+    </main>
+
+    <!-- Create/Edit Course Modal -->
+    <div class="modal-overlay" id="courseModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="modalTitle">Tạo khóa học mới</h3>
+                <button class="close-modal" onclick="closeModal()">&times;</button>
+            </div>
+            <form id="courseForm">
+                <div class="modal-body">
+                    <input type="hidden" id="courseId">
+                    <div class="form-group">
+                        <label>Tên khóa học *</label>
+                        <input type="text" id="courseTitle" required placeholder="Ví dụ: Lập trình ReactJS...">
+                    </div>
+                    <div class="form-group">
+                        <label>Danh mục *</label>
+                        <select id="courseCategory" required>
+                            <option value="">-- Chọn danh mục --</option>
+                            <option value="1">Lập trình Web</option>
+                            <option value="2">Khoa học dữ liệu</option>
+                            <option value="3">Thiết kế</option>
+                            <option value="4">Marketing</option>
+                            <option value="5">Kinh doanh</option>
+                            <option value="6">AI/ML</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Giá (VNĐ) *</label>
+                        <input type="number" id="coursePrice" required min="0" placeholder="0 = Miễn phí">
+                    </div>
+                    <div class="form-group">
+                        <label>Mô tả ngắn</label>
+                        <textarea id="courseDesc" placeholder="Mô tả khóa học của bạn..."></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label>Ảnh bìa (URL)</label>
+                        <input type="text" id="courseCover" placeholder="https://example.com/image.jpg">
+                    </div>
+                </div>
+                <div class="form-actions">
+                    <button type="button" class="btn-cancel" onclick="closeModal()">Hủy</button>
+                    <button type="submit" class="btn-submit" id="submitBtn">Tạo khóa học</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Delete Confirmation Modal (Enhanced) -->
+    <div class="modal-overlay" id="deleteModal">
+        <div class="modal-content" style="max-width: 500px;">
+            <div class="modal-header">
+                <h3>🗑️ Xóa khóa học</h3>
+                <button class="close-modal" onclick="closeDeleteModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <p style="margin-bottom: 15px;">Bạn muốn xóa khóa học: <strong id="deleteCourseName"></strong></p>
+
+                <div class="delete-info-box" id="deleteInfoBox">
+                    <div class="delete-info-item">
+                        <span class="delete-info-label">Số học viên đăng ký:</span>
+                        <span class="delete-info-value" id="delEnrollCount">0</span>
+                    </div>
+                    <div class="delete-info-item">
+                        <span class="delete-info-label">Trạng thái:</span>
+                        <span class="delete-info-value" id="delCourseStatus">draft</span>
+                    </div>
+                    <div class="can-delete-badge" id="canHardDeleteBadge">
+                        ✅ Có thể xóa vĩnh viễn
+                    </div>
+                </div>
+
+                <label class="delete-option">
+                    <input type="radio" name="deleteType" value="soft" checked>
+                    <div class="delete-option-content">
+                        <h4>Ẩn khóa học (Soft Delete)</h4>
+                        <p>Khóa học sẽ bị ẩn nhưng vẫn giữ trong hệ thống. Có thể khôi phục sau.</p>
+                    </div>
+                </label>
+
+                <label class="delete-option" id="hardDeleteOption">
+                    <input type="radio" name="deleteType" value="hard">
+                    <div class="delete-option-content">
+                        <h4>Xóa vĩnh viễn (Hard Delete)</h4>
+                        <p id="hardDeleteWarning">Khóa học chưa có ai đăng ký</p>
+                    </div>
+                </label>
+            </div>
+            <div class="form-actions">
+                <button class="btn-cancel" onclick="closeDeleteModal()">Hủy</button>
+                <button class="btn-submit" style="background: #ef4444;" id="confirmDeleteBtn">Xóa khóa học</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Logout Confirmation Modal -->
+    <div class="modal fade" id="logoutModal" tabindex="-1" aria-hidden="true" style="z-index: 9999;">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content border-0 shadow-lg" style="border-radius: 20px; overflow: hidden;">
+                <div class="modal-body text-center p-5">
+                    <div class="mb-4">
+                        <div style="font-size: 4rem; margin-bottom: 20px;">🚪</div>
+                        <h3 class="fw-bold">Xác nhận đăng xuất</h3>
+                        <p class="text-muted">Bạn có chắc chắn muốn đăng xuất khỏi hệ thống?</p>
+                    </div>
+                    <div class="d-flex gap-3 justify-content-center">
+                        <button type="button" class="btn btn-light px-4 py-2" data-bs-dismiss="modal"
+                            style="border-radius: 12px; font-weight: 600; min-width: 120px;">Hủy bỏ</button>
+                        <button type="button" class="btn btn-danger px-4 py-2" onclick="confirmLogout()"
+                            style="border-radius: 12px; font-weight: 600; min-width: 120px; background: linear-gradient(135deg, #6a11cb, #2575fc); border: none;">
+                            Đăng xuất
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Upload Materials Modal -->
+    <div class="modal-overlay" id="uploadModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>📁 Upload tài liệu khóa học</h3>
+                <button class="close-modal" onclick="closeUploadModal()">&times;</button>
+            </div>
+            <form id="uploadForm">
+                <div class="modal-body">
+                    <div class="form-group">
+                        <label>Chọn khóa học *</label>
+                        <select id="selectCourse" required>
+                            <option value="">-- Chọn khóa học --</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Chọn bài học *</label>
+                        <select id="selectLesson" required disabled>
+                            <option value="">-- Chọn bài học --</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Link tài liệu (Google Drive, Dropbox...) *</label>
+                        <input type="url" id="materialsUrl" required placeholder="https://drive.google.com/file/d/...">
+                        <small style="color: #666; display: block; margin-top: 6px;">
+                            💡 Tip: Upload file lên Google Drive → Right click → Get link → Set "Anyone with link" →
+                            Paste link ở đây
+                        </small>
+                    </div>
+                    <div class="form-group">
+                        <label>Tên tài liệu (tùy chọn)</label>
+                        <input type="text" id="materialsName" placeholder="Ví dụ: Slide bài 1, Source code...">
+                    </div>
+                </div>
+                <div class="form-actions">
+                    <button type="button" class="btn-cancel" onclick="closeUploadModal()">Hủy</button>
+                    <button type="submit" class="btn-submit">
+                        <i class="fi fi-rr-cloud-upload"></i> Lưu tài liệu
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="js/auth.js"></script>
+    <script>
+        const API_BASE = 'http://localhost:3000/api';
+        let allCategories = [];
+        let currentUser = null;
+        let deleteTargetId = null;
+
+        // Pagination
+        let allMyCourses = [];
+        const COURSES_PER_PAGE = 10;
+        let currentPage = 1;
+
+        document.addEventListener('DOMContentLoaded', () => {
+            checkAuth();
+            loadCategories();
+            loadMyCourses();
+            setupForm();
+        });
+
+        // Check authentication and role
+        function checkAuth() {
+            currentUser = JSON.parse(localStorage.getItem('user') || '{}');
+
+            if (!currentUser.id || !['teacher', 'admin'].includes(currentUser.role)) {
+                alert('Bạn không có quyền truy cập trang này!');
+                window.location.href = 'signin.html';
+                return;
+            }
+
+            // Update sidebar user info
+            document.getElementById('userName').textContent = currentUser.full_name || 'Teacher';
+            document.getElementById('userAvatar').textContent = (currentUser.full_name || 'T').charAt(0).toUpperCase();
+
+            const userRoleEl = document.querySelector('.user-role');
+            const teacherSection = document.getElementById('teacherSection');
+            const adminSection = document.getElementById('adminSection');
+
+            if (currentUser.role === 'admin') {
+                if (userRoleEl) userRoleEl.textContent = 'Quản trị viên';
+                if (adminSection) adminSection.style.display = 'block';
+                if (teacherSection) teacherSection.style.display = 'none';
+            } else {
+                if (userRoleEl) userRoleEl.textContent = 'Giảng viên';
+                if (adminSection) adminSection.style.display = 'none';
+                if (teacherSection) teacherSection.style.display = 'block';
+            }
+        }
+
+        // Load categories for dropdown
+        async function loadCategories() {
+            try {
+                const res = await fetch(`${API_BASE}/categories`);
+                if (res.ok) {
+                    allCategories = await res.json();
+                    const select = document.getElementById('courseCategory');
+                    select.innerHTML = '<option value="">-- Chọn danh mục --</option>';
+                    allCategories.forEach(cat => {
+                        select.innerHTML += `<option value="${cat.id}">${cat.name}</option>`;
+                    });
+                }
+            } catch (e) {
+                console.log('Could not load categories');
+            }
+        }
+
+        // Load courses belonging to current teacher
+        async function loadMyCourses() {
+            const grid = document.getElementById('coursesGrid');
+
+            try {
+                // Call API with ?my=true to get teacher's courses including drafts
+                const token = localStorage.getItem('token');
+                const res = await fetch(`${API_BASE}/courses?my=true`, {
+                    headers: {
+                        'Authorization': `Bearer ${token}`
+                    }
+                });
+                if (!res.ok) throw new Error('Failed to fetch');
+
+                let courses = await res.json();
+                console.log('📊 Courses from API:', courses); // Debug log
+
+
+                // Filter by current teacher (in case API returns all)
+                // Sử dụng Number() để đảm bảo so sánh đúng kiểu dữ liệu  
+                allMyCourses = courses.filter(c => Number(c.teacher_id) === Number(currentUser.id));
+
+                if (allMyCourses.length === 0) {
+                    grid.innerHTML = `
+                        <div class="empty-state">
+                            <div class="empty-icon">📚</div>
+                            <p>Bạn chưa có khóa học nào.</p>
+                            <p style="margin-top: 10px;">Nhấn "Tạo khóa học mới" để bắt đầu!</p>
+                        </div>
+                    `;
+                    document.getElementById('paginationInfo').style.display = 'none';
+                    document.getElementById('pagination').innerHTML = '';
+                    return;
+                }
+
+                currentPage = 1;
+                renderCoursesPage();
+            } catch (err) {
+                console.error('Error loading courses:', err);
+                grid.innerHTML = `<div class="empty-state"><p style="color: red;">Không thể tải khóa học. Vui lòng thử lại.</p></div>`;
+            }
+        }
+
+        function renderCoursesPage() {
+            const grid = document.getElementById('coursesGrid');
+            const totalCourses = allMyCourses.length;
+            const totalPages = Math.ceil(totalCourses / COURSES_PER_PAGE);
+
+            if (currentPage < 1) currentPage = 1;
+            if (currentPage > totalPages && totalPages > 0) currentPage = totalPages;
+
+            const startIndex = (currentPage - 1) * COURSES_PER_PAGE;
+            const endIndex = Math.min(startIndex + COURSES_PER_PAGE, totalCourses);
+            const coursesToShow = allMyCourses.slice(startIndex, endIndex);
+
+            grid.innerHTML = coursesToShow.map(course => createCourseCard(course)).join('');
+
+            renderPagination(totalPages);
+
+            // Update pagination info
+            const paginationInfo = document.getElementById('paginationInfo');
+            if (paginationInfo) {
+                paginationInfo.style.display = 'block';
+                paginationInfo.textContent = `Hiển thị ${startIndex + 1}-${endIndex} trong tổng số ${totalCourses} khóa học`;
+            }
+        }
+
+        function renderPagination(totalPages) {
+            const paginationEl = document.getElementById('pagination');
+            if (!paginationEl || totalPages <= 1) {
+                paginationEl.innerHTML = '';
+                return;
+            }
+
+            let html = '';
+
+            // Nút Previous
+            html += `<li><button class="page-btn" onclick="goToPage(${currentPage - 1})" ${currentPage === 1 ? 'disabled' : ''}>&lt;</button></li>`;
+
+            // Số trang
+            for (let i = 1; i <= totalPages; i++) {
+                html += `<li><button class="page-btn ${i === currentPage ? 'active' : ''}" onclick="goToPage(${i})">${i}</button></li>`;
+            }
+
+            // Nút Next
+            html += `<li><button class="page-btn" onclick="goToPage(${currentPage + 1})" ${currentPage === totalPages ? 'disabled' : ''}>&gt;</button></li>`;
+
+            paginationEl.innerHTML = html;
+        }
+
+        function goToPage(page) {
+            currentPage = page;
+            renderCoursesPage();
+            // Scroll to top
+            document.querySelector('.courses-grid').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+
+        // Create course card HTML
+        function createCourseCard(course) {
+            const price = course.price && course.price > 0
+                ? new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(course.price)
+                : 'Miễn phí';
+            const priceClass = course.price && course.price > 0 ? '' : 'free';
+            const categoryName = getCategoryName(course.category_id);
+            const status = course.status || 'draft';
+            const statusClass = status === 'published' ? 'badge-published' : 'badge-draft';
+            const statusText = status === 'published' ? 'Đã xuất bản' : 'Bản nháp';
+            const image = course.cover_image || 'https://images.unsplash.com/photo-1546410531-bb4caa6b424d?w=500&auto=format&fit=crop&q=60';
+
+            // Publish button for draft courses
+            const publishBtn = status === 'draft' ? `
+                <button class="btn-action publish" onclick="event.stopPropagation(); publishCourse(${course.id})" title="Xuất bản" style="background:#4caf50; color:#fff; border:none; padding:6px 10px; border-radius:6px; cursor:pointer; font-size:0.9rem;">
+                    🚀 Xuất bản
+                </button>
+            ` : '';
+
+            return `
+                <div class="course-card-wrapper" style="${status === 'draft' ? 'border: 2px dashed #ff9800; border-radius: 16px;' : ''}">
+                    <span class="badge-status ${statusClass}">${statusText}</span>
+                    <div class="course-card" data-id="${course.id}">
+                        <img src="${image}" alt="${course.title}" class="course-image" 
+                             onclick="viewCourse(${course.id})"
+                             style="cursor: pointer;"
+                             onerror="this.src='https://via.placeholder.com/300x160?text=No+Image'">
+                        <div class="course-body">
+                            <span class="course-category">${categoryName}</span>
+                            <h3 class="course-title" onclick="viewCourse(${course.id})" style="cursor: pointer;">${course.title}</h3>
+                            <p class="course-desc">${course.description || 'Chưa có mô tả'}</p>
+                            <div class="course-stats">
+                                <span>👥 ${course.student_count || 0} học viên</span>
+                            </div>
+                            <div class="course-footer">
+                                <span class="course-price ${priceClass}">${price}</span>
+                                <div class="course-actions">
+                                    ${publishBtn}
+                                    <button class="btn-action edit" onclick="event.stopPropagation(); editCourse(${course.id})" title="Sửa">
+                                        ✏️
+                                    </button>
+                                    <button class="btn-action delete" onclick="event.stopPropagation(); deleteCourse(${course.id}, '${course.title.replace(/'/g, "\\'")}', event)" title="Xóa">
+                                        🗑️
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function getCategoryName(id) {
+            const map = { 1: 'Lập trình Web', 2: 'Khoa học dữ liệu', 3: 'Thiết kế', 4: 'Marketing', 5: 'Kinh doanh', 6: 'AI/ML' };
+            return map[id] || 'Tổng hợp';
+        }
+
+        // View course detail
+        function viewCourse(id) {
+            window.location.href = `course-detail.html?id=${id}`;
+        }
+
+        // Modal functions
+        function openCreateModal() {
+            document.getElementById('modalTitle').textContent = 'Tạo khóa học mới';
+            document.getElementById('submitBtn').textContent = 'Tạo khóa học';
+            document.getElementById('courseId').value = '';
+            document.getElementById('courseForm').reset();
+            document.getElementById('courseModal').classList.add('open');
+        }
+
+        function closeModal() {
+            document.getElementById('courseModal').classList.remove('open');
+        }
+
+        // Edit course
+        async function editCourse(id) {
+            try {
+                const res = await fetch(`${API_BASE}/courses/${id}`);
+                if (!res.ok) throw new Error();
+                const course = await res.json();
+
+                document.getElementById('modalTitle').textContent = 'Chỉnh sửa khóa học';
+                document.getElementById('submitBtn').textContent = 'Lưu thay đổi';
+                document.getElementById('courseId').value = course.id;
+                document.getElementById('courseTitle').value = course.title;
+                document.getElementById('courseCategory').value = course.category_id || '';
+                document.getElementById('coursePrice').value = course.price || 0;
+                document.getElementById('courseDesc').value = course.description || '';
+                document.getElementById('courseCover').value = course.cover_image || '';
+
+                document.getElementById('courseModal').classList.add('open');
+            } catch (e) {
+                alert('Không thể tải thông tin khóa học');
+            }
+        }
+
+        // Delete course (Enhanced)
+        async function deleteCourse(id, name) {
+            deleteTargetId = id;
+            document.getElementById('deleteCourseName').textContent = name;
+
+            // Hiển thị trạng thái loading cho info box
+            const infoBox = document.getElementById('deleteInfoBox');
+            infoBox.style.opacity = '0.5';
+
+            try {
+                const token = localStorage.getItem('token');
+                const res = await fetch(`${API_BASE}/courses/${id}/delete-status`, {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+
+                if (res.ok) {
+                    const data = await res.json();
+                    document.getElementById('delEnrollCount').textContent = data.enrollmentCount;
+                    document.getElementById('delCourseStatus').textContent = data.status;
+
+                    const hardDeleteOption = document.getElementById('hardDeleteOption');
+                    const hardDeleteRadio = hardDeleteOption.querySelector('input');
+                    const warningText = document.getElementById('hardDeleteWarning');
+                    const badge = document.getElementById('canHardDeleteBadge');
+
+                    if (data.canHardDelete) {
+                        hardDeleteOption.classList.remove('disabled');
+                        hardDeleteRadio.disabled = false;
+                        warningText.innerHTML = `<span style="color: #059669;">✓ ${data.reason}</span>`;
+                        badge.innerHTML = '✅ Có thể xóa vĩnh viễn';
+                        badge.style.color = '#059669';
+                        infoBox.style.background = '#f0fdf4';
+                        infoBox.style.borderColor = '#bcf0da';
+                    } else {
+                        hardDeleteOption.classList.add('disabled');
+                        hardDeleteRadio.disabled = true;
+                        hardDeleteRadio.checked = false;
+                        document.querySelector('input[name="deleteType"][value="soft"]').checked = true;
+                        warningText.innerHTML = `<span style="color: #ef4444;">⚠ ${data.reason}</span>`;
+                        badge.innerHTML = '❌ Không thể xóa vĩnh viễn';
+                        badge.style.color = '#ef4444';
+                        infoBox.style.background = '#fef2f2';
+                        infoBox.style.borderColor = '#fecaca';
+                    }
+                }
+            } catch (err) {
+                console.error('Error checking delete status:', err);
+            } finally {
+                infoBox.style.opacity = '1';
+            }
+
+            document.getElementById('deleteModal').classList.add('open');
+        }
+
+        function closeDeleteModal() {
+            document.getElementById('deleteModal').classList.remove('open');
+            deleteTargetId = null;
+        }
+
+        document.getElementById('confirmDeleteBtn').addEventListener('click', async () => {
+            if (!deleteTargetId) return;
+
+            const deleteType = document.querySelector('input[name="deleteType"]:checked').value;
+            const isHard = deleteType === 'hard';
+
+            if (isHard && !confirm('⚠️ CẢNH BÁO: Hành động này sẽ xóa vĩnh viễn khóa học và tất cả tài liệu liên quan. Bạn không thể hoàn tác.\n\nBạn vẫn muốn tiếp tục?')) {
+                return;
+            }
+
+            try {
+                const token = localStorage.getItem('token');
+                const url = `${API_BASE}/courses/${deleteTargetId}${isHard ? '?hard=true' : ''}`;
+
+                const res = await fetch(url, {
+                    method: 'DELETE',
+                    headers: {
+                        'Authorization': `Bearer ${token}`
+                    }
+                });
+
+                if (res.ok) {
+                    const data = await res.json();
+                    alert(`✅ ${data.message}`);
+                    closeDeleteModal();
+                    loadMyCourses();
+                } else {
+                    const err = await res.json();
+                    alert('Lỗi: ' + (err.message || 'Không thể thực hiện yêu cầu'));
+                }
+            } catch (e) {
+                console.error('Delete error:', e);
+                alert('Lỗi kết nối server');
+            }
+        });
+
+        // Publish course (draft -> published)
+        async function publishCourse(courseId) {
+            if (!confirm('Bạn có chắc chắn muốn xuất bản khóa học này?\n\nSau khi xuất bản, học viên sẽ có thể xem và đăng ký khóa học.')) {
+                return;
+            }
+
+            try {
+                const token = localStorage.getItem('token');
+                const res = await fetch(`${API_BASE}/courses/${courseId}/publish`, {
+                    method: 'PUT',
+                    headers: {
+                        'Authorization': `Bearer ${token}`,
+                        'Content-Type': 'application/json'
+                    }
+                });
+
+                const data = await res.json();
+
+                if (res.ok) {
+                    alert('🎉 ' + data.message);
+                    loadMyCourses(); // Reload courses list
+                } else {
+                    alert('Lỗi: ' + (data.message || 'Không thể xuất bản khóa học'));
+                }
+            } catch (err) {
+                console.error(err);
+                alert('Lỗi kết nối server');
+            }
+        }
+
+        // Form submit
+        function setupForm() {
+            document.getElementById('courseForm').addEventListener('submit', async (e) => {
+                e.preventDefault();
+
+                const id = document.getElementById('courseId').value;
+                const data = {
+                    title: document.getElementById('courseTitle').value,
+                    category_id: document.getElementById('courseCategory').value,
+                    price: document.getElementById('coursePrice').value || 0,
+                    description: document.getElementById('courseDesc').value,
+                    cover_image: document.getElementById('courseCover').value,
+                    teacher_id: currentUser.id
+                };
+
+                try {
+                    const token = localStorage.getItem('token');
+                    let res;
+                    if (id) {
+                        // Update
+                        res = await fetch(`${API_BASE}/courses/${id}`, {
+                            method: 'PUT',
+                            headers: {
+                                'Content-Type': 'application/json',
+                                'Authorization': `Bearer ${token}`
+                            },
+                            body: JSON.stringify(data)
+                        });
+                    } else {
+                        // Create
+                        res = await fetch(`${API_BASE}/courses`, {
+                            method: 'POST',
+                            headers: {
+                                'Content-Type': 'application/json',
+                                'Authorization': `Bearer ${token}`
+                            },
+                            body: JSON.stringify(data)
+                        });
+                    }
+
+                    const json = await res.json();
+                    if (res.ok) {
+                        alert(id ? 'Cập nhật khóa học thành công' : 'Đã tạo khóa học mới!');
+                        closeModal();
+                        loadMyCourses();
+                    } else {
+                        alert(json.message || 'Không thể lưu khóa học');
+                    }
+                } catch (e) {
+                    alert('Lỗi kết nối server');
+                }
+            });
+        }
+
+        // Dropdown Toggle
+        const userInfoBtn = document.getElementById('userInfoBtn');
+        const userDropdown = document.getElementById('userDropdown');
+
+        if (userInfoBtn && userDropdown) {
+            userInfoBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                userDropdown.classList.toggle('show');
+            });
+
+            // Close dropdown when clicking outside
+            document.addEventListener('click', (e) => {
+                if (!userInfoBtn.contains(e.target)) {
+                    userDropdown.classList.remove('show');
+                }
+            });
+        }
+
+        // Show Profile Info
+        function showProfileInfo() {
+            window.location.href = 'teacher-profile.html';
+        }
+
+        // Logout
+        function handleLogout() {
+            const logoutModal = new bootstrap.Modal(document.getElementById('logoutModal'));
+            logoutModal.show();
+        }
+
+        function confirmLogout() {
+            localStorage.removeItem('token');
+            localStorage.removeItem('user');
+            window.location.href = 'signin.html';
+        }
+
+        // ===== Upload Materials Functions =====
+        let teacherCourses = []; // Lưu danh sách khóa học của teacher
+
+        function openUploadModal() {
+            const modal = document.getElementById('uploadModal');
+            modal.classList.add('open');
+            loadTeacherCoursesForUpload();
+        }
+
+        function closeUploadModal() {
+            document.getElementById('uploadModal').classList.remove('open');
+            document.getElementById('uploadForm').reset();
+            document.getElementById('selectLesson').innerHTML = '<option value="">-- Chọn bài học --</option>';
+            document.getElementById('selectLesson').disabled = true;
+        }
+
+        async function loadTeacherCoursesForUpload() {
+            const selectCourse = document.getElementById('selectCourse');
+            selectCourse.innerHTML = '<option value="">-- Đang tải... --</option>';
+
+            try {
+                const res = await fetch(`${API_BASE}/courses`);
+                if (!res.ok) throw new Error('Failed to fetch');
+
+                let courses = await res.json();
+                teacherCourses = courses.filter(c => c.teacher_id === currentUser.id);
+
+                selectCourse.innerHTML = '<option value="">-- Chọn khóa học --</option>';
+                teacherCourses.forEach(course => {
+                    selectCourse.innerHTML += `<option value="${course.id}">${course.title}</option>`;
+                });
+            } catch (err) {
+                console.error(err);
+                selectCourse.innerHTML = '<option value="">Lỗi tải khóa học</option>';
+            }
+        }
+
+        // Khi chọn khóa học, load danh sách bài học
+        document.getElementById('selectCourse').addEventListener('change', async function () {
+            const courseId = this.value;
+            const selectLesson = document.getElementById('selectLesson');
+
+            if (!courseId) {
+                selectLesson.innerHTML = '<option value="">-- Chọn bài học --</option>';
+                selectLesson.disabled = true;
+                return;
+            }
+
+            selectLesson.innerHTML = '<option value="">-- Đang tải... --</option>';
+            selectLesson.disabled = true;
+
+            try {
+                const res = await fetch(`${API_BASE}/courses/${courseId}/detail`);
+                if (!res.ok) throw new Error('Failed');
+
+                const course = await res.json();
+                const lessons = course.lessons || [];
+
+                selectLesson.innerHTML = '<option value="">-- Chọn bài học --</option>';
+                lessons.forEach(lesson => {
+                    const hasDoc = lesson.materials_url ? ' ✅' : '';
+                    selectLesson.innerHTML += `<option value="${lesson.id}">${lesson.title}${hasDoc}</option>`;
+                });
+                selectLesson.disabled = false;
+            } catch (err) {
+                console.error(err);
+                selectLesson.innerHTML = '<option value="">Lỗi tải bài học</option>';
+            }
+        });
+
+        // Submit form upload
+        document.getElementById('uploadForm').addEventListener('submit', async function (e) {
+            e.preventDefault();
+
+            const lessonId = document.getElementById('selectLesson').value;
+            const materialsUrl = document.getElementById('materialsUrl').value.trim();
+
+            if (!lessonId || !materialsUrl) {
+                alert('Vui lòng điền đầy đủ thông tin!');
+                return;
+            }
+
+            try {
+                const token = localStorage.getItem('token');
+                const res = await fetch(`${API_BASE}/courses/lessons/${lessonId}/materials`, {
+                    method: 'PUT',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${token}`
+                    },
+                    body: JSON.stringify({ materials_url: materialsUrl })
+                });
+
+                if (res.ok) {
+                    closeUploadModal();
+                    location.reload();
+                } else {
+                    const data = await res.json();
+                    alert('❌ Lỗi: ' + (data.message || 'Không thể lưu'));
+                }
+            } catch (err) {
+                console.error(err);
+                alert('❌ Lỗi kết nối server');
+            }
+        });
+    </script>
+</body>
+
+</html>

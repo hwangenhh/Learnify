@@ -1,0 +1,698 @@
+/* =========================================================
+   0) BASE & VARIABLES
+========================================================= */
+
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap');
+
+:root {
+  --brand-1: #6a11cb;
+  --brand-2: #2575fc;
+  --ink: #0f172a;
+  --muted: #6b7280;
+  --line: #e5e7eb;
+  --bg: #f7f8fb;
+  --radius: 12px;
+  --shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: 'Inter', sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+  line-height: 1.6;
+}
+
+a {
+  text-decoration: none;
+  color: inherit;
+}
+
+ul {
+  list-style: none;
+}
+
+.container {
+  width: 90%;
+  max-width: 1200px;
+  margin: auto;
+}
+
+
+
+/* =========================================================
+   1) NAVBAR (đồng nhất với index.html)
+========================================================= */
+
+.navbar {
+  background: #fff;
+  padding: 0.8rem 0;
+  /* giống index */
+  border-bottom: 1px solid var(--line);
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+
+.nav-content {
+  display: flex;
+  align-items: center;
+  /* căn giữa theo trục dọc */
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+/* Logo */
+.logo a {
+  display: flex;
+  align-items: center;
+  text-decoration: none;
+  color: inherit;
+}
+
+.logo-icon {
+  width: 38px;
+  height: 38px;
+  object-fit: contain;
+  border-radius: 10px;
+  margin-right: 10px;
+}
+
+.logo-text {
+  font-size: 1.125rem;
+  font-weight: 800;
+  color: var(--ink);
+  letter-spacing: 0.3px;
+}
+
+/* Menu */
+nav ul,
+.nav-menu {
+  list-style: none;
+  display: flex;
+  gap: 1.5rem;
+  margin: 0;
+  padding: 0;
+  align-items: center;
+  height: 38px;
+}
+
+.nav-menu li {
+  display: flex;
+  align-items: center;
+  height: 100%;
+}
+
+nav a,
+.nav-menu a {
+  text-decoration: none;
+  color: #111827;
+  font-weight: 600;
+  transition: color 0.2s;
+  white-space: nowrap;
+  display: flex;
+  align-items: center;
+  height: 38px;
+}
+
+nav a:hover,
+nav a.active,
+.nav-menu a:hover,
+.nav-menu a.active {
+  color: var(--brand-2);
+}
+
+/* Student Menu Link - "Khóa học của tôi" button */
+.student-menu-link {
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 0 14px;
+  height: 38px;
+  background: linear-gradient(135deg, var(--brand-1), var(--brand-2));
+  color: #fff !important;
+  border-radius: 8px;
+  font-weight: 600;
+  font-size: 0.9rem;
+  transition: all 0.2s;
+  text-decoration: none;
+}
+
+.student-menu-link:hover {
+  opacity: 0.9;
+  transform: translateY(-1px);
+  color: #fff !important;
+}
+
+/* Nav actions alignment */
+.nav-actions {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-left: auto;
+  flex-shrink: 0;
+  height: 38px;
+}
+
+/* User widget alignment */
+#userWidget {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+  height: 38px;
+}
+
+.user-name-link {
+  max-width: 200px;
+  display: inline-flex;
+  align-items: center;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  height: 38px;
+}
+
+/* Actions (search + Sign In) */
+.actions {
+  display: flex;
+  align-items: center;
+  /* giữ cùng baseline */
+  gap: 1rem;
+}
+
+.actions input {
+  padding: 0.5rem 0.8rem;
+  /* 8px 12px */
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  font-size: 0.95rem;
+  line-height: 1;
+  /* tránh cao thấp lệch */
+  outline: none;
+  transition: all 0.2s;
+}
+
+.actions input:focus {
+  border-color: var(--brand-2);
+  box-shadow: 0 0 0 3px rgba(37, 117, 252, .15);
+}
+
+/* Hỗ trợ cả <a> và <button> cùng class btn-signin */
+.btn-signin,
+button.btn-signin {
+  display: inline-block;
+  padding: 0.5rem 1rem;
+  /* giống index */
+  background: #111827;
+  color: #fff;
+  border-radius: 10px;
+  border: none;
+  font-weight: 700;
+  text-decoration: none;
+  line-height: 1;
+  /* đồng bộ chiều cao với input */
+  cursor: pointer;
+  transition: background 0.2s, filter 0.2s, transform 0.02s;
+}
+
+.btn-signin:hover,
+button.btn-signin:hover {
+  background: #0b1220;
+}
+
+.btn-signin:active,
+button.btn-signin:active {
+  transform: translateY(1px);
+}
+
+/* Responsive */
+@media (max-width: 900px) {
+  nav ul {
+    gap: 1rem;
+  }
+
+  .actions input {
+    width: 160px;
+  }
+}
+
+@media (max-width: 720px) {
+  .nav-content {
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  nav {
+    order: 3;
+    width: 100%;
+  }
+
+  nav ul {
+    justify-content: center;
+  }
+
+  .actions input {
+    display: none;
+  }
+
+  /* ẩn search trên màn nhỏ */
+}
+
+
+/* ===== Search có icon ===== */
+.search {
+  position: relative;
+}
+
+.search input {
+  padding: 0.5rem 0.8rem;
+  padding-left: 38px;
+  /* chừa khoảng icon */
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  font-size: .95rem;
+  background: #fff;
+  outline: none;
+  transition: border-color .2s, box-shadow .2s;
+}
+
+.search input:focus {
+  border-color: var(--brand-2);
+  box-shadow: 0 0 0 3px rgba(37, 117, 252, .12);
+}
+
+.search-icon {
+  position: absolute;
+  left: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 18px;
+  height: 18px;
+  opacity: 0.6;
+  pointer-events: none;
+}
+
+/* Flaticon icon in search */
+.search .fi {
+  position: absolute;
+  left: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 14px;
+  color: #6b7280;
+  pointer-events: none;
+}
+
+/* ===== Icon nút (heart + cart) ===== */
+.icon-btn {
+  width: 38px;
+  height: 38px;
+  display: grid;
+  place-items: center;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  cursor: pointer;
+  transition: background .2s, border-color .2s;
+  text-decoration: none;
+  color: #374151;
+}
+
+.icon-btn img {
+  width: 18px;
+  height: 18px;
+  opacity: 0.9;
+}
+
+.icon-btn .fi {
+  font-size: 16px;
+}
+
+.icon-btn:hover {
+  background: #f9fafb;
+  border-color: #dfe5f2;
+}
+
+.icon-btn {
+  position: relative;
+}
+
+/* Override/specific for cart badge in navbar */
+.icon-btn .badge {
+  position: absolute;
+  top: -8px;
+  right: -8px;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: 10px;
+  background: linear-gradient(135deg, var(--brand-1), var(--brand-2));
+  color: #fff;
+  font-size: 12px;
+  font-weight: 700;
+  display: grid;
+  place-items: center;
+  box-shadow: 0 6px 16px rgba(37, 117, 252, .35);
+}
+
+
+
+/* =========================================================
+   2) HERO
+========================================================= */
+
+.blog-hero {
+  background: linear-gradient(135deg, var(--brand-1), var(--brand-2));
+  color: #fff;
+  padding: 80px 20px;
+  text-align: center;
+}
+
+.blog-hero h1 {
+  font-size: 2.8rem;
+  font-weight: 800;
+  margin-bottom: 15px;
+}
+
+.blog-hero p {
+  font-size: 1.1rem;
+  color: #e0e7ff;
+  max-width: 600px;
+  margin: auto;
+}
+
+/* Search box */
+.search-box {
+  margin-top: 25px;
+  display: inline-flex;
+  background: #fff;
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.search-box input {
+  padding: 12px;
+  border: none;
+  width: 280px;
+  outline: none;
+}
+
+.search-box button {
+  background: var(--brand-2);
+  color: #fff;
+  border: none;
+  padding: 0 18px;
+  cursor: pointer;
+  font-weight: bold;
+}
+
+.search-box button:hover {
+  background: var(--brand-1);
+}
+
+
+
+/* =========================================================
+   3) ARTICLES
+========================================================= */
+
+.articles {
+  margin: 60px auto;
+  padding: 0 20px;
+}
+
+.articles-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.articles-header h2 {
+  font-size: 1.8rem;
+  font-weight: 700;
+}
+
+.tabs {
+  display: flex;
+  gap: 12px;
+}
+
+.tabs button {
+  padding: 6px 14px;
+  border: 1px solid #ddd;
+  border-radius: 6px;
+  background: #fff;
+  cursor: pointer;
+  transition: 0.3s;
+}
+
+.tabs button.active,
+.tabs button:hover {
+  background: var(--brand-2);
+  color: #fff;
+  border-color: var(--brand-2);
+}
+
+.articles-content {
+  display: flex;
+  gap: 30px;
+  margin-top: 30px;
+}
+
+.articles-list {
+  flex: 3;
+}
+
+.sidebar {
+  flex: 1;
+}
+
+/* --- Featured article --- */
+.article-feature {
+  display: flex;
+  gap: 20px;
+  background: #fff;
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  overflow: hidden;
+  margin-bottom: 30px;
+}
+
+.article-feature img {
+  width: 280px;
+  object-fit: cover;
+}
+
+.article-feature div {
+  padding: 20px;
+}
+
+.article-feature h3 {
+  font-size: 1.4rem;
+  margin: 10px 0;
+}
+
+.article-feature p {
+  color: var(--muted);
+  margin-bottom: 12px;
+}
+
+.badge {
+  background: var(--brand-2);
+  color: #fff;
+  padding: 2px 10px;
+  border-radius: 20px;
+  font-size: 0.75rem;
+}
+
+/* --- Grid articles --- */
+.article-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 20px;
+}
+
+.article-grid article {
+  background: #fff;
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  overflow: hidden;
+  transition: 0.3s;
+}
+
+.article-grid article:hover {
+  transform: translateY(-5px);
+}
+
+.article-grid img {
+  width: 100%;
+  height: 150px;
+  object-fit: cover;
+}
+
+.article-grid h4 {
+  font-size: 1rem;
+  padding: 12px;
+}
+
+.meta {
+  display: block;
+  color: var(--muted);
+  font-size: 0.85rem;
+  padding: 0 12px 12px;
+}
+
+
+
+/* =========================================================
+   4) SIDEBAR
+========================================================= */
+
+.sidebar>div {
+  background: #fff;
+  padding: 20px;
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  margin-bottom: 20px;
+}
+
+.sidebar h4 {
+  margin-bottom: 12px;
+  font-weight: 700;
+}
+
+.subscribe-card input {
+  width: 100%;
+  padding: 10px;
+  border: 1px solid #ddd;
+  border-radius: 6px;
+  margin: 10px 0;
+}
+
+.subscribe-card button {
+  background: var(--brand-2);
+  color: #fff;
+  border: none;
+  padding: 10px 14px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.subscribe-card button:hover {
+  background: var(--brand-1);
+}
+
+.popular-posts ul li,
+.categories ul li {
+  padding: 6px 0;
+  color: var(--muted);
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+.popular-posts ul li:hover,
+.categories ul li:hover {
+  color: var(--brand-2);
+}
+
+
+
+/* =========================================================
+   5) ABOUT & CONTACT SECTIONS
+========================================================= */
+
+.about {
+  max-width: 800px;
+  margin: 60px auto;
+  text-align: center;
+}
+
+.about h2 {
+  font-size: 1.8rem;
+  font-weight: 700;
+  margin-bottom: 10px;
+}
+
+.about p {
+  color: var(--muted);
+}
+
+.contact {
+  max-width: 1000px;
+  margin: 60px auto;
+}
+
+.contact h2 {
+  text-align: center;
+  font-size: 1.8rem;
+  font-weight: 700;
+}
+
+.contact-content {
+  display: flex;
+  gap: 30px;
+  margin-top: 20px;
+}
+
+.contact-info,
+.contact form {
+  background: #fff;
+  padding: 20px;
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+
+.contact-info {
+  flex: 1;
+}
+
+.contact form {
+  flex: 2;
+  display: grid;
+  gap: 12px;
+}
+
+.contact input,
+.contact textarea {
+  padding: 12px;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+}
+
+.contact textarea {
+  resize: none;
+  height: 120px;
+}
+
+.contact button {
+  background: var(--brand-2);
+  color: #fff;
+  padding: 12px;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.contact button:hover {
+  background: var(--brand-1);
+}
+
+
+
+/* =========================================================
+   6) FOOTER
+========================================================= */
+
+.footer {
+  background: #111827;
+  color: #9ca3af;
+  text-align: center;
+  padding: 20px;
+  margin-top: 60px;
+}

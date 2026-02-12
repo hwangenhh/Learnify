@@ -1,0 +1,44 @@
+[17:20:02 7/1/2026] USER_ID:13 | ACTION:CREATE_LESSON | DATA:{"course_id":9,"title":"Bài 3","chapter_title":"Chương 2","type":"video"}
+[17:22:30 7/1/2026] USER_ID:13 | ACTION:CREATE_LESSON | DATA:{"course_id":9,"title":"Bài 1","chapter_title":"Chương 3","type":"video"}
+[10:07:15 9/1/2026] USER_ID:13 | ACTION:DELETE_LESSON | DATA:{"lessonId":"4"}
+[10:23:44 9/1/2026] USER_ID:13 | ACTION:CREATE_LESSON | DATA:{"course_id":14,"title":"Bài 1: Giới thiệu","chapter_title":"Chương 1: Cơ bản","type":"video"}
+[16:37:56 9/1/2026] USER_ID:13 | ACTION:CREATE_LESSON | DATA:{"course_id":15,"title":"oi90jmiuni","chapter_title":"Chương 2","type":"video"}
+[16:38:13 9/1/2026] USER_ID:13 | ACTION:CREATE_LESSON | DATA:{"course_id":15,"title":" ùtìuyguighu","chapter_title":"Chương 3","type":"video"}
+[16:38:24 9/1/2026] USER_ID:13 | ACTION:CREATE_LESSON | DATA:{"course_id":15,"title":"vghuighig","chapter_title":"Chương 2","type":"video"}
+[16:38:33 9/1/2026] USER_ID:13 | ACTION:CREATE_LESSON | DATA:{"course_id":15,"title":"ghuighuighu","chapter_title":"Chương 3","type":"video"}
+[16:38:45 9/1/2026] USER_ID:13 | ACTION:CREATE_LESSON | DATA:{"course_id":15,"title":"ghuighuighji","chapter_title":"Chương 2: abc","type":"video"}
+[16:39:21 9/1/2026] USER_ID:13 | ACTION:CREATE_LESSON | DATA:{"course_id":15,"title":"ivgyugvyuvhgu","chapter_title":"","type":"video"}
+[16:39:31 9/1/2026] USER_ID:13 | ACTION:UPDATE_LESSON | DATA:{"lessonId":"31","uTitle":"ivgyugvyuvhgu","uChapter":"","uPosition":1}
+[16:39:47 9/1/2026] USER_ID:13 | ACTION:CREATE_LESSON | DATA:{"course_id":15,"title":"ugyighuighui","chapter_title":"","type":"quiz"}
+[16:40:15 9/1/2026] USER_ID:13 | ACTION:CREATE_LESSON | DATA:{"course_id":15,"title":"fvgt7tgy8gyu8","chapter_title":"","type":"text"}
+[16:40:43 9/1/2026] USER_ID:13 | ACTION:CREATE_LESSON | DATA:{"course_id":15,"title":"Văn bản","chapter_title":"","type":"text"}
+[16:16:05 10/1/2026] USER_ID:12 | ACTION:MODERATE_COURSE_PUBLISHED | DATA:{"courseId":25,"reason":""}
+[16:16:07 10/1/2026] USER_ID:12 | ACTION:MODERATE_COURSE_PUBLISHED | DATA:{"courseId":24,"reason":""}
+[16:16:09 10/1/2026] USER_ID:12 | ACTION:MODERATE_COURSE_PUBLISHED | DATA:{"courseId":23,"reason":""}
+[17:45:09 10/1/2026] USER_ID:12 | ACTION:MODERATE_COURSE_PUBLISHED | DATA:{"courseId":11,"reason":""}
+[20:44:36 10/1/2026] USER_ID:12 | ACTION:MODERATE_COURSE_PUBLISHED | DATA:{"courseId":14,"reason":""}
+[20:44:45 10/1/2026] USER_ID:12 | ACTION:MODERATE_COURSE_PUBLISHED | DATA:{"courseId":13,"reason":""}
+[20:47:33 10/1/2026] USER_ID:12 | ACTION:MODERATE_COURSE_PUBLISHED | DATA:{"courseId":15,"reason":""}
+[20:48:37 10/1/2026] USER_ID:13 | ACTION:CREATE_LESSON | DATA:{"course_id":13,"title":"hhfnh","chapter_title":"","type":"video"}
+[20:57:06 10/1/2026] USER_ID:13 | ACTION:UPDATE_LESSON_MATERIALS | DATA:{"lessonId":"35","materials_url":"https://docs.google.com/spreadsheets/d/11uEcKx5me676OJAooq1Ypuftxrt1A9GWKQxy2tRImpc/edit?usp=sharing"}
+[21:01:24 10/1/2026] USER_ID:13 | ACTION:UPDATE_LESSON_MATERIALS | DATA:{"lessonId":"25","materials_url":"https://docs.google.com/spreadsheets/d/11uEcKx5me676OJAooq1Ypuftxrt1A9GWKQxy2tRImpc/edit?usp=sharing"}
+[23:40:58 10/1/2026] USER_ID:13 | ACTION:CREATE_LESSON | DATA:{"course_id":13,"title":"bài 1","chapter_title":"Chương 2","type":"quiz"}
+[23:51:11 10/1/2026] USER_ID:13 | ACTION:AUTO_CREATE_QUIZ | DATA:{"lessonId":37}
+[23:51:11 10/1/2026] USER_ID:13 | ACTION:CREATE_LESSON | DATA:{"course_id":9,"title":"Kiểm tra quizz","chapter_title":"","type":"quiz"}
+[21:43:26 11/1/2026] USER_ID:13 | ACTION:UPDATE_LESSON | DATA:{"lessonId":"35","uTitle":"Test cập nhật","uChapter":"Chương 1","uPosition":1}
+[21:52:38 11/1/2026] USER_ID:13 | ACTION:CREATE_LESSON | DATA:{"course_id":13,"title":"bài 2","chapter_title":"Chương 1","type":"text"}
+[22:48:29 11/1/2026] USER_ID:12 | ACTION:MODERATE_COURSE_PUBLISHED | DATA:{"courseId":26,"reason":""}
+[10:13:04 13/1/2026] USER_ID:13 | ACTION:UPDATE_LESSON_MATERIALS | DATA:{"lessonId":"35","materials_url":"https://docs.google.com/spreadsheets/d/11uEcKx5me676OJAooq1Ypuftxrt1A9GWKQxy2tRImpc/edit?usp=sharing"}
+[21:58:41 24/1/2026] USER_ID:undefined | ACTION:ADMIN_HARD_DELETE_COURSE | DATA:{"courseId":"21","title":"KH4","reason":"no_enrollments"}
+[01:21:23 12/2/2026] USER_ID:13 | ACTION:SOFT_DELETE_COURSE | DATA:{"courseId":"15","title":"ăradrsdrdsr"}
+[01:24:25 12/2/2026] USER_ID:undefined | ACTION:ADMIN_SOFT_DELETE_COURSE | DATA:{"courseId":"15","title":"ăradrsdrdsr"}
+[09:37:34 12/2/2026] USER_ID:undefined | ACTION:ADMIN_HARD_DELETE_COURSE | DATA:{"courseId":"15","title":"ăradrsdrdsr","reason":"no_enrollments"}
+[09:44:21 12/2/2026] USER_ID:13 | ACTION:TEACHER_HARD_DELETE_COURSE | DATA:{"courseId":"12","title":"check"}
+[09:52:23 12/2/2026] USER_ID:13 | ACTION:SOFT_DELETE_COURSE | DATA:{"courseId":"18","title":"KH3"}
+[13:23:01 12/2/2026] USER_ID:13 | ACTION:TEACHER_HARD_DELETE_COURSE | DATA:{"courseId":"16","title":"KH2"}
+[14:05:34 12/2/2026] USER_ID:12 | ACTION:MODERATE_COURSE_PUBLISHED | DATA:{"courseId":28,"reason":""}
+[14:05:35 12/2/2026] USER_ID:12 | ACTION:MODERATE_COURSE_PUBLISHED | DATA:{"courseId":30,"reason":""}
+[14:05:36 12/2/2026] USER_ID:12 | ACTION:MODERATE_COURSE_PUBLISHED | DATA:{"courseId":29,"reason":""}
+[14:05:38 12/2/2026] USER_ID:12 | ACTION:MODERATE_COURSE_PUBLISHED | DATA:{"courseId":32,"reason":""}
+[14:05:45 12/2/2026] USER_ID:12 | ACTION:MODERATE_COURSE_REJECTED | DATA:{"courseId":31,"reason":"từ chối"}
+[15:30:22 12/2/2026] USER_ID:12 | ACTION:MODERATE_COURSE_REJECTED | DATA:{"courseId":27,"reason":"từ chối"}

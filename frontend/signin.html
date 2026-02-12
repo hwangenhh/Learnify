@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+  <link rel="stylesheet" href="https://cdn-uicons.flaticon.com/uicons-regular-rounded/css/uicons-regular-rounded.css">
+
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Learnify - Đăng nhập</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <style>
+    body {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(135deg, #6a11cb, #2575fc);
+      font-family: 'Segoe UI', sans-serif;
+    }
+
+    .auth-container {
+      display: flex;
+      width: 900px;
+      background: #fff;
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, .15);
+    }
+
+    .auth-left {
+      flex: 1;
+      background: linear-gradient(135deg, #6a11cb, #2575fc);
+      color: #fff;
+      padding: 40px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .auth-left h2 {
+      font-weight: 700
+    }
+
+    .auth-right {
+      flex: 1;
+      padding: 40px
+    }
+
+    .btn-brand {
+      background: #6a11cb;
+      color: #fff;
+      font-weight: 600
+    }
+
+    .btn-brand:hover {
+      background: #4b0da8;
+      color: #fff
+    }
+
+    .social-btn {
+      border: 1px solid #ddd;
+      background: #fff;
+      color: #444;
+      margin-bottom: 10px
+    }
+
+    .social-btn img {
+      height: 20px;
+      margin-right: 8px
+    }
+  </style>
+</head>
+
+<body>
+  <div class="auth-container">
+    <!-- Left -->
+    <div class="auth-left">
+      <h2>Learnify</h2>
+      <p>Chào mừng trở lại 👋</p>
+      <ul class="mt-3 mb-0">
+        <li>Tiếp tục lộ trình học của bạn</li>
+        <li>Truy cập khóa đã mua</li>
+        <li>Quản lý lớp học (giảng viên)</li>
+      </ul>
+    </div>
+
+    <!-- Right -->
+    <div class="auth-right">
+      <h3 class="mb-2 fw-bold">Đăng nhập</h3>
+      <p class="text-muted">Sử dụng tài khoản của bạn</p>
+
+      <form id="signinForm" novalidate>
+
+
+        <div class="mb-3">
+          <input type="email" class="form-control" id="email" placeholder="Email" required>
+          <div class="invalid-feedback">Email chưa hợp lệ.</div>
+        </div>
+
+        <div class="mb-3 position-relative">
+          <input type="password" class="form-control" id="password" placeholder="Mật khẩu" minlength="8" required>
+          <button type="button" id="togglePw"
+            class="btn btn-sm btn-outline-secondary position-absolute top-50 end-0 translate-middle-y me-2">Hiện</button>
+          <div class="invalid-feedback">Mật khẩu tối thiểu 8 ký tự.</div>
+        </div>
+
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <div class="form-check">
+            <input type="checkbox" class="form-check-input" id="remember">
+            <label class="form-check-label" for="remember">Nhớ tôi</label>
+          </div>
+          <a href="forgot-password.html" class="small">Quên mật khẩu?</a>
+        </div>
+
+        <button type="submit" class="btn btn-brand w-100">Đăng nhập</button>
+      </form>
+
+      <p class="mt-3 text-center">Chưa có tài khoản? <a href="signup.html">Đăng ký</a></p>
+    </div>
+  </div>
+
+  <script>
+    // Hiện/ẩn mật khẩu với icon con mắt
+    const pw = document.getElementById('password');
+    const toggle = document.getElementById('togglePw');
+    toggle.textContent = '👁️'; // icon mắt mở
+    toggle.addEventListener('click', () => {
+      pw.type = pw.type === 'password' ? 'text' : 'password';
+      toggle.textContent = pw.type === 'password' ? '👁️' : '👁️‍🗨️';
+      pw.focus();
+    });
+
+    function toast(msg) { alert(msg); } // có thể thay bằng Toast Bootstrap
+
+    const form = document.getElementById('signinForm');
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!form.checkValidity()) {
+        form.classList.add('was-validated');
+        return;
+      }
+
+      const email = document.getElementById('email').value.trim();
+      const password = document.getElementById('password').value;
+      const remember = document.getElementById('remember').checked;
+
+      try {
+        // Gọi backend API để đăng nhập
+        const res = await fetch('/api/auth/signin', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email, password })
+        });
+
+        const json = await res.json();
+        if (!res.ok) throw new Error('Đăng nhập thất bại. Vui lòng kiểm tra lại email hoặc mật khẩu.');
+
+        // Response shape provided by user: { data: { token, accessToken, user } }
+        const payload = json.data || json;
+        const token = payload.token || payload.accessToken || null;
+        const user = payload.user || payload;
+
+        if (token) localStorage.setItem('token', token);
+        if (payload.accessToken) localStorage.setItem('accessToken', payload.accessToken);
+        if (user) {
+          localStorage.setItem('user', JSON.stringify(user));
+          // try different id fields
+          const uid = user.id ?? user.userId ?? user.documentId ?? null;
+          if (uid) localStorage.setItem('user_id', String(uid));
+        }
+
+        // Check selected role vs actual user role
+        const userRole = user.role || 'student'; // Role from backend
+        const userRoleLower = String(userRole).toLowerCase();
+
+        if (remember) {
+          localStorage.setItem('remember_email', email);
+          localStorage.setItem('remember_password', password);
+        } else {
+          localStorage.removeItem('remember_email');
+          localStorage.removeItem('remember_password');
+        }
+
+        // Thông báo thành công
+        toast('Đăng nhập thành công!');
+
+        // Redirect based on role or specific redirect param
+        setTimeout(() => {
+          const urlParams = new URLSearchParams(window.location.search);
+          const redirect = urlParams.get('redirect');
+
+          if (redirect) {
+            location.href = redirect;
+          } else if (userRoleLower === 'admin' || userRoleLower === 'teacher') {
+            location.href = 'teacher-dashboard.html';
+          } else {
+            location.href = 'index.html';
+          }
+        }, 1000);
+
+      } catch (err) {
+        console.error(err);
+        toast(err.message || 'Có lỗi xảy ra. Vui lòng thử lại.');
+      }
+    });
+
+    // Prefill email & password nếu có remember
+    const rememberedEmail = localStorage.getItem('remember_email');
+    const rememberedPw = localStorage.getItem('remember_password');
+
+    if (rememberedEmail) {
+      document.getElementById('email').value = rememberedEmail;
+      document.getElementById('remember').checked = true;
+    }
+    if (rememberedPw) {
+      document.getElementById('password').value = rememberedPw;
+    }
+
+    // Kiểm tra nếu vừa đăng ký xong (từ signup redirect)
+    const urlParams = new URLSearchParams(window.location.search);
+    const isRegistered = urlParams.get('registered');
+    const registeredEmail = urlParams.get('email');
+
+    if (isRegistered === '1' && registeredEmail) {
+      // Điền sẵn email
+      document.getElementById('email').value = decodeURIComponent(registeredEmail);
+      // Focus vào ô mật khẩu
+      document.getElementById('password').focus();
+      // Hiển thị thông báo thành công
+      const successMsg = document.createElement('div');
+      successMsg.className = 'alert alert-success mb-3';
+      successMsg.innerHTML = '<strong>🎉 Đăng ký thành công!</strong> Vui lòng nhập mật khẩu để đăng nhập.';
+      const form = document.getElementById('signinForm');
+      form.parentNode.insertBefore(successMsg, form);
+    }
+
+    // Use shared auth utilities (applies header UI automatically).
+    // Load shared script and ask it to update this page's login UI if needed.
+    (function () {
+      // Nếu đã đăng nhập rồi, tự động chuyển về trang phù hợp
+      const token = localStorage.getItem('token');
+      const userStr = localStorage.getItem('user');
+      if (token && userStr) {
+        try {
+          const user = JSON.parse(userStr);
+          if (user.role === 'admin' || user.role === 'teacher') {
+            location.href = 'teacher-dashboard.html';
+          } else {
+            location.href = 'index.html';
+          }
+        } catch (e) {
+          location.href = 'index.html';
+        }
+        return;
+      }
+
+      const s = document.createElement('script');
+      s.src = 'js/auth.js';
+      s.onload = function () { if (window.Auth) window.Auth.applyLoggedInUI(); };
+      document.body.appendChild(s);
+    })();
+  </script>
+  <!-- Google Identity Services -->
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
+  <script>
+    function handleCredentialResponse(response) {
+      console.log("Encoded JWT ID token: " + response.credential);
+
+      fetch('/api/auth/google', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ token: response.credential, role: 'student' })
+      })
+        .then(res => res.json())
+        .then(data => {
+          if (data.token) {
+            localStorage.setItem('token', data.token);
+            localStorage.setItem('user', JSON.stringify(data.user));
+            localStorage.setItem('user_id', data.user.id);
+
+            toast(data.message || 'Đăng nhập thành công!');
+
+            setTimeout(() => {
+              const redirect = new URLSearchParams(location.search).get('redirect');
+              if (redirect) {
+                location.href = redirect;
+              } else {
+                const userRole = data.user?.role || 'student';
+                if (userRole === 'admin' || userRole === 'teacher') {
+                  location.href = 'teacher-dashboard.html';
+                } else {
+                  location.href = 'index.html';
+                }
+              }
+            }, 1000);
+          } else {
+            toast('Đăng nhập thất bại');
+          }
+        })
+        .catch(err => {
+          console.error(err);
+          toast('Lỗi kết nối đến server.');
+        });
+    }
+
+    window.addEventListener('load', function () {
+      // IMPORTANT: Replace with your actual Client ID
+      const client_id = "YOUR_GOOGLE_CLIENT_ID_HERE";
+
+      google.accounts.id.initialize({
+        client_id: client_id,
+        callback: handleCredentialResponse
+      });
+
+      const parent = document.getElementById("google_btn_wrapper");
+      if (parent) {
+        google.accounts.id.renderButton(
+          parent,
+          { theme: "outline", size: "large", width: parent.offsetWidth }
+        );
+      }
+    });
+  </script>
+</body>
+
+</html>

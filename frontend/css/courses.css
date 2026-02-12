@@ -1,0 +1,883 @@
+/* =========================================================
+   0) BASE & VARIABLES (kế thừa style trang chủ)
+========================================================= */
+
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap');
+
+:root {
+  --brand-1: #6a11cb;
+  --brand-2: #2575fc;
+  --ink: #0f172a;
+  --muted: #6b7280;
+  --line: #e5e7eb;
+  --bg: #f7f8fb;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: 'Inter', system-ui, sans-serif;
+  color: var(--ink);
+  background: var(--bg);
+}
+
+.container {
+  width: 90%;
+  max-width: 1200px;
+  margin: auto;
+}
+
+
+
+/* =========================================================
+   1) NAVBAR (đồng nhất với index.html)
+========================================================= */
+
+.navbar {
+  background: #fff;
+  padding: 0.75rem 0;
+  border-bottom: 1px solid var(--line);
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+
+.nav-content {
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+  flex-wrap: nowrap;
+}
+
+/* --- Logo --- */
+.logo a {
+  display: flex;
+  align-items: center;
+  text-decoration: none;
+  color: inherit;
+  flex-shrink: 0;
+}
+
+.logo-icon {
+  width: 38px;
+  height: 38px;
+  object-fit: contain;
+  border-radius: 10px;
+  margin-right: 10px;
+}
+
+.logo-text {
+  font-size: 1.25rem;
+  font-weight: 800;
+  color: var(--ink);
+  letter-spacing: 0.3px;
+}
+
+/* --- Menu --- */
+nav {
+  flex: 1;
+}
+
+nav ul {
+  list-style: none;
+  display: flex !important;
+  flex-direction: row !important;
+  flex-wrap: nowrap;
+  gap: 1.5rem;
+  margin: 0;
+  padding: 0;
+  align-items: center;
+}
+
+nav ul li {
+  display: inline-block;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+nav a {
+  text-decoration: none;
+  color: var(--ink);
+  font-weight: 600;
+  font-size: 0.95rem;
+  transition: color 0.2s;
+  white-space: nowrap;
+}
+
+nav a:hover,
+nav a.active {
+  color: var(--brand-2);
+}
+
+/* --- Actions (search + cart + sign in) --- */
+.actions,
+.nav-actions {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-left: auto;
+  flex-shrink: 0;
+  height: 38px;
+}
+
+/* Fix alignment for header items from components.js */
+.nav-menu {
+  display: flex !important;
+  flex-direction: row !important;
+  list-style: none;
+  gap: 1.5rem;
+  margin: 0;
+  padding: 0;
+  align-items: center;
+  height: 38px;
+}
+
+.nav-menu li {
+  display: flex;
+  align-items: center;
+  height: 100%;
+}
+
+.nav-menu a {
+  text-decoration: none;
+  color: var(--ink);
+  font-weight: 600;
+  font-size: 0.95rem;
+  transition: color 0.2s;
+  white-space: nowrap;
+  display: flex;
+  align-items: center;
+  height: 38px;
+}
+
+.nav-menu a:hover,
+.nav-menu a.active {
+  color: var(--brand-2);
+}
+
+/* Student menu link - "Khóa học của tôi" button */
+.student-menu-link {
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 0 14px;
+  height: 38px;
+  background: linear-gradient(135deg, var(--brand-1), var(--brand-2));
+  color: #fff !important;
+  border-radius: 8px;
+  font-weight: 600;
+  font-size: 0.9rem;
+  transition: all 0.2s;
+  text-decoration: none;
+}
+
+.student-menu-link:hover {
+  opacity: 0.9;
+  transform: translateY(-1px);
+  color: #fff !important;
+}
+
+/* User widget alignment */
+#userWidget {
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  gap: 12px !important;
+  height: 38px;
+}
+
+.user-name-link {
+  max-width: 200px;
+  display: inline-flex;
+  align-items: center;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  height: 38px;
+}
+
+/* --- Search box --- */
+.search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 8px 14px;
+  width: 200px;
+}
+
+.search input {
+  border: none;
+  background: transparent;
+  outline: none;
+  font: inherit;
+  width: 100%;
+  color: var(--ink);
+  font-size: 0.9rem;
+}
+
+.search input::placeholder {
+  color: var(--muted);
+}
+
+/* --- Icon button (cart) --- */
+.icon-btn {
+  width: 38px;
+  height: 38px;
+  display: grid;
+  place-items: center;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  cursor: pointer;
+  transition: background 0.2s;
+  text-decoration: none;
+  font-size: 16px;
+  color: var(--muted);
+  position: relative;
+}
+
+.icon-btn:hover {
+  background: var(--bg);
+}
+
+.badge {
+  position: absolute;
+  top: -8px;
+  right: -8px;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: 10px;
+  background: linear-gradient(135deg, var(--brand-1), var(--brand-2));
+  color: #fff;
+  font-size: 12px;
+  font-weight: 700;
+  display: grid;
+  place-items: center;
+  box-shadow: 0 6px 16px rgba(37, 117, 252, .35);
+}
+
+/* --- Sign in button --- */
+.btn-signin {
+  display: inline-block;
+  padding: 8px 16px;
+  background: var(--ink);
+  color: #fff;
+  border-radius: 10px;
+  text-decoration: none;
+  font-weight: 600;
+  font-size: 0.9rem;
+  transition: background 0.2s;
+}
+
+.btn-signin:hover {
+  background: #1e293b;
+}
+
+#userWidget {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+#userWidget .user-name {
+  max-width: 150px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 0.9rem;
+}
+
+.btn-logout {
+  flex-shrink: 0;
+}
+
+
+
+/* =========================================================
+   2) HERO SECTION (phần đầu trang)
+========================================================= */
+
+.page-hero {
+  background: linear-gradient(135deg, var(--brand-1), var(--brand-2));
+  color: #fff;
+  padding: 60px 0;
+}
+
+.hero-content {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 30px;
+}
+
+.hero-content h1 {
+  font-size: 42px;
+  font-weight: 800;
+  margin: 0 0 12px;
+}
+
+.hero-content h1 span {
+  color: #ffc107;
+}
+
+.hero-content p {
+  margin: 0;
+  opacity: 0.95;
+}
+
+.hero-actions {
+  margin-top: 20px;
+  display: flex;
+  gap: 14px;
+}
+
+.hero-content img {
+  max-width: 420px;
+  border-radius: 16px;
+  flex-shrink: 0;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.2);
+}
+
+/* --- Buttons --- */
+.btn-brand {
+  background: #ffc107;
+  border: none;
+  padding: 12px 22px;
+  font-weight: 700;
+  border-radius: 10px;
+  cursor: pointer;
+}
+
+.btn-outline {
+  background: transparent;
+  border: 2px solid #fff;
+  padding: 12px 22px;
+  color: #fff;
+  border-radius: 10px;
+  cursor: pointer;
+}
+
+
+
+/* =========================================================
+   3) FILTER BAR (bộ lọc khóa học)
+========================================================= */
+
+.filters {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 22px 0;
+}
+
+.filters label {
+  font-weight: 700;
+}
+
+.filters select {
+  padding: 8px 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #fff;
+  font-weight: 600;
+}
+
+.sort {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--muted);
+}
+
+
+
+/* =========================================================
+   4) COURSES GRID (thẻ khóa học)
+========================================================= */
+
+/* --- Grid layout --- */
+.courses {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 24px;
+  margin-bottom: 60px;
+}
+
+/* --- Card --- */
+.card {
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  overflow: hidden;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.06);
+  transition: transform 0.15s, box-shadow 0.15s, border-color 0.15s;
+  display: flex;
+  flex-direction: column;
+}
+
+.card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.08);
+  border-color: #dfe5f2;
+}
+
+.card>img {
+  width: 100%;
+  height: 160px;
+  object-fit: cover;
+  display: block;
+}
+
+/* --- Nội dung thẻ --- */
+.card-body {
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  flex-grow: 1;
+}
+
+.card-body h3 {
+  font-size: 1.1rem;
+  font-weight: 800;
+  line-height: 1.35;
+  margin: 0;
+}
+
+.card-body p {
+  color: var(--muted);
+  margin: 0;
+  flex-grow: 1;
+}
+
+/* --- Tags --- */
+.tags {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.tag {
+  font-size: 11px;
+  font-weight: 600;
+  padding: 5px 12px;
+  border-radius: 20px;
+  letter-spacing: 0.2px;
+}
+
+/* Category tags - solid colored background */
+.tag.blue {
+  background: #3b82f6;
+  color: #fff;
+}
+
+.tag.green {
+  background: #10b981;
+  color: #fff;
+}
+
+.tag.purple {
+  background: #8b5cf6;
+  color: #fff;
+}
+
+.tag.pink {
+  background: #ec4899;
+  color: #fff;
+}
+
+.tag.yellow {
+  background: #f59e0b;
+  color: #fff;
+}
+
+.tag.red {
+  background: #ef4444;
+  color: #fff;
+}
+
+/* Level tags - light background with border */
+.tag.gray {
+  background: #f9fafb;
+  color: #374151;
+  border: 1px solid #e5e7eb;
+}
+
+.tag.orange {
+  background: #fffbeb;
+  color: #b45309;
+  border: 1px solid #fcd34d;
+}
+
+.tag.level-red {
+  background: #fef2f2;
+  color: #991b1b;
+  border: 1px solid #fecaca;
+}
+
+/* --- Meta --- */
+.meta {
+  font-size: 13px;
+  color: var(--muted);
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+/* --- Button --- */
+.btn-enroll {
+  margin-top: auto;
+  padding: 10px 12px;
+  border: none;
+  border-radius: 8px;
+  background: var(--brand-2);
+  color: #fff;
+  font-weight: 700;
+  cursor: pointer;
+  transition: filter 0.2s, transform 0.02s;
+}
+
+.btn-enroll:hover {
+  filter: brightness(0.95);
+}
+
+.btn-enroll:active {
+  transform: translateY(1px);
+}
+
+/* =========================================================
+   TEACHER CONTROLS
+========================================================= */
+.teacher-only {
+  display: none !important;
+  /* Mặc định ẩn, bật bằng JS logic */
+}
+
+/* Nút tạo khóa học ở filter bar */
+.btn-create-course {
+  background: #10b981;
+  color: #fff;
+  border: none;
+  padding: 8px 16px;
+  border-radius: 8px;
+  font-weight: 700;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  transition: background 0.2s;
+  margin-right: auto;
+  /* Đẩy sang trái nếu cần */
+}
+
+.btn-create-course:hover {
+  background: #059669;
+}
+
+/* Action buttons trên Card */
+.card-actions {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  display: flex;
+  gap: 6px;
+  z-index: 10;
+}
+
+.action-btn {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: none;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  background: rgba(255, 255, 255, 0.9);
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  transition: transform 0.2s, background 0.2s;
+}
+
+.action-btn:hover {
+  transform: scale(1.1);
+  background: #fff;
+}
+
+.action-btn.edit {
+  color: #3b82f6;
+}
+
+.action-btn.delete {
+  color: #ef4444;
+}
+
+.card {
+  position: relative;
+  /* Để absolute con theo card */
+}
+
+
+
+/* =========================================================
+   5) PAGINATION (phân trang)
+========================================================= */
+
+.pagination {
+  display: flex;
+  gap: 8px;
+  justify-content: center;
+  margin: 24px 0 60px;
+  padding: 0;
+  list-style: none;
+}
+
+.pagination li,
+.pagination button,
+.pagination a {
+  min-width: 36px;
+  height: 36px;
+  border: 1px solid var(--line);
+  background: #fff;
+  border-radius: 8px;
+  display: grid;
+  place-items: center;
+  font-weight: 700;
+  cursor: pointer;
+  padding: 0 10px;
+  color: var(--ink);
+}
+
+.pagination .active,
+.pagination .current {
+  background: var(--brand-2);
+  color: #fff;
+  border-color: transparent;
+}
+
+
+
+/* =========================================================
+   6) RESPONSIVE
+========================================================= */
+
+@media (max-width: 900px) {
+
+  nav ul {
+    gap: 1rem;
+  }
+
+  .actions input {
+    width: 160px;
+  }
+}
+
+@media (max-width: 720px) {
+
+  .nav-content {
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  nav {
+    order: 3;
+    width: 100%;
+  }
+
+  nav ul {
+    justify-content: center;
+  }
+
+  .actions input {
+    display: none;
+  }
+
+  .hero-content {
+    flex-direction: column;
+    text-align: center;
+  }
+
+  .hero-content img {
+    max-width: 100%;
+  }
+}
+
+
+/* =========================================================
+   CREATE COURSE MODAL
+========================================================= */
+.modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.5);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 1000;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.3s;
+}
+
+.modal-overlay.open {
+  opacity: 1;
+  visibility: visible;
+}
+
+.modal-content {
+  background: #fff;
+  width: 90%;
+  max-width: 500px;
+  padding: 24px;
+  border-radius: 12px;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+  transform: translateY(-20px);
+  transition: transform 0.3s;
+  max-height: 90vh;
+  overflow-y: auto;
+}
+
+.modal-overlay.open .modal-content {
+  transform: translateY(0);
+}
+
+.modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 12px;
+}
+
+.modal-header h3 {
+  margin: 0;
+  font-size: 1.25rem;
+}
+
+.close-modal {
+  background: none;
+  border: none;
+  font-size: 24px;
+  cursor: pointer;
+  color: var(--muted);
+}
+
+.form-group {
+  margin-bottom: 16px;
+}
+
+.form-group label {
+  display: block;
+  margin-bottom: 6px;
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+
+.form-group input,
+.form-group select,
+.form-group textarea {
+  width: 100%;
+  padding: 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  font-family: inherit;
+  font-size: 0.95rem;
+}
+
+.form-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  margin-top: 24px;
+}
+
+.btn-cancel {
+  background: #f3f4f6;
+  color: var(--ink);
+  border: none;
+  padding: 10px 18px;
+  border-radius: 8px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.btn-submit {
+  background: var(--brand-2);
+  color: #fff;
+  border: none;
+  padding: 10px 18px;
+  border-radius: 8px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+/* =========================================================
+   PAGINATION (đồng nhất với admin pages)
+========================================================= */
+.pagination {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 4px;
+  list-style: none;
+  padding: 24px 0 40px;
+  margin: 0;
+}
+
+.pagination li {
+  display: inline-block;
+}
+
+.pagination .page-btn {
+  min-width: 36px;
+  height: 36px;
+  border: 1px solid var(--line);
+  background: #fff;
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 500;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.2s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 10px;
+}
+
+.pagination .page-btn:hover:not(:disabled):not(.active) {
+  background: #f3f4f6;
+  border-color: var(--brand-1);
+  color: var(--brand-1);
+}
+
+.pagination .page-btn.active {
+  background: linear-gradient(135deg, var(--brand-1), var(--brand-2));
+  color: #fff;
+  border-color: transparent;
+}
+
+.pagination .page-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.pagination-info {
+  text-align: center;
+  color: var(--muted);
+  font-size: 14px;
+  margin-bottom: 16px;
+}

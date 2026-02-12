@@ -1,0 +1,1118 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quản lý nội dung - Learnify Admin</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel='stylesheet'
+        href='https://cdn-uicons.flaticon.com/2.1.0/uicons-regular-rounded/css/uicons-regular-rounded.css'>
+    <style>
+        :root {
+            --brand-1: #6a11cb;
+            --brand-2: #2575fc;
+            --sidebar-width: 280px;
+            --bg-body: #f8fafc;
+            --text-main: #1e293b;
+        }
+
+        body {
+            background-color: var(--bg-body);
+            color: var(--text-main);
+            font-family: 'Inter', sans-serif;
+        }
+
+        .sidebar {
+            width: var(--sidebar-width);
+            background: #fff;
+            height: 100vh;
+            position: fixed;
+            left: 0;
+            top: 0;
+            border-right: 1px solid #e2e8f0;
+            display: flex;
+            flex-direction: column;
+            z-index: 1000;
+        }
+
+        .sidebar-logo {
+            padding: 24px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            text-decoration: none;
+            color: var(--brand-1);
+            font-weight: 800;
+            font-size: 1.5rem;
+        }
+
+        .sidebar-logo img {
+            height: 32px;
+        }
+
+        .sidebar-menu {
+            flex: 1;
+            padding: 12px;
+        }
+
+        .menu-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 16px;
+            text-decoration: none;
+            color: #64748b;
+            border-radius: 12px;
+            margin-bottom: 4px;
+            transition: all 0.2s;
+            font-weight: 500;
+        }
+
+        .menu-item:hover {
+            background: #f1f5f9;
+            color: var(--brand-1);
+        }
+
+        .menu-item.active {
+            background: linear-gradient(135deg, var(--brand-1), var(--brand-2));
+            color: #fff;
+        }
+
+        .main-content {
+            margin-left: var(--sidebar-width);
+            padding: 40px;
+        }
+
+        /* TABS */
+        .nav-tabs {
+            border-bottom: 2px solid #e2e8f0;
+            gap: 20px;
+        }
+
+        .nav-link {
+            border: none !important;
+            color: #64748b;
+            font-weight: 600;
+            padding: 12px 0;
+            border-bottom: 2px solid transparent !important;
+        }
+
+        .nav-link.active {
+            color: var(--brand-1) !important;
+            border-bottom: 2px solid var(--brand-1) !important;
+            background: transparent !important;
+        }
+
+        /* CARDS */
+        .content-card {
+            background: #fff;
+            border-radius: 20px;
+            border: 1px solid #e2e8f0;
+            overflow: hidden;
+            margin-top: 24px;
+        }
+
+        .card-header {
+            padding: 20px 24px;
+            border-bottom: 1px solid #e2e8f0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        /* TABLE */
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .data-table th {
+            background: #f8fafc;
+            padding: 16px 24px;
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            color: #64748b;
+        }
+
+        .data-table td {
+            padding: 16px 24px;
+            border-bottom: 1px solid #f1f5f9;
+            vertical-align: middle;
+        }
+
+        .course-img {
+            width: 80px;
+            height: 50px;
+            border-radius: 8px;
+            object-fit: cover;
+        }
+
+        .status-badge {
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        .status-pending {
+            background: #fef3c7;
+            color: #d97706;
+        }
+
+        .status-published {
+            background: #dcfce7;
+            color: #16a34a;
+        }
+
+        .status-rejected {
+            background: #fee2e2;
+            color: #ef4444;
+        }
+
+        .status-draft {
+            background: #f1f5f9;
+            color: #64748b;
+        }
+
+        .btn-action {
+            width: 36px;
+            height: 36px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 1px solid #e2e8f0;
+            background: #fff;
+            color: #64748b;
+        }
+
+        .btn-approve {
+            color: #22c55e;
+        }
+
+        .btn-approve:hover {
+            background: #f0fdf4;
+            border-color: #22c55e;
+        }
+
+        .btn-reject {
+            color: #ef4444;
+        }
+
+        .btn-reject:hover {
+            background: #fef2f2;
+            border-color: #ef4444;
+        }
+
+        /* Sidebar Footer (Same as admin-users) */
+        .sidebar-footer {
+            padding: 12px;
+            border-top: 1px solid #eee;
+        }
+
+        .user-info-footer {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px;
+            cursor: pointer;
+            border-radius: 12px;
+            position: relative;
+        }
+
+        .user-info-footer:hover {
+            background: #f8fafc;
+        }
+
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, var(--brand-1), var(--brand-2));
+            color: #fff;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+        }
+
+        .custom-dropdown {
+            position: absolute;
+            bottom: 70px;
+            left: 10px;
+            right: 10px;
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            display: none;
+            overflow: hidden;
+            border: 1px solid #eee;
+            z-index: 1002;
+        }
+
+        .custom-dropdown.show {
+            display: block;
+        }
+
+        .dropdown-item {
+            padding: 12px 16px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: #475569;
+            text-decoration: none;
+            transition: 0.2s;
+        }
+
+        .dropdown-item:hover {
+            background: #f8fafc;
+            color: var(--brand-1);
+        }
+    </style>
+</head>
+
+<body>
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+        <a href="index.html" class="sidebar-logo">
+            <img src="/HINH_ANH/logo.png" alt="Learnify">
+            <span>Learnify</span>
+        </a>
+
+        <nav class="sidebar-menu">
+            <div class="menu-divider"
+                style="padding: 15px 12px 5px; font-size: 0.75rem; font-weight: 700; color: #8e8e8e; text-transform: uppercase;">
+                Admin</div>
+
+            <a href="admin-content.html" class="menu-item active">
+                <span class="menu-icon">📂</span>
+                <span class="menu-label">Nội dung & Kiểm duyệt</span>
+            </a>
+            <a href="admin-users.html" class="menu-item">
+                <span class="menu-icon">👥</span>
+                <span class="menu-label">Quản lý người dùng</span>
+            </a>
+            <!-- <a href="admin-payments.html" class="menu-item">
+                <span class="menu-icon">💳</span>
+                <span class="menu-label">Quản lý tài chính</span>
+            </a> -->
+        </nav>
+
+        <div class="sidebar-footer">
+            <div class="user-info-footer" onclick="toggleDropdown(event)">
+                <div class="user-avatar" id="sidebarAvatar">A</div>
+                <div>
+                    <div class="fw-bold" id="sidebarName">Admin</div>
+                    <div class="small text-muted">Quản trị viên</div>
+                </div>
+                <div class="custom-dropdown" id="profileDropdown">
+                    <a href="teacher-profile.html" class="dropdown-item">
+                        <i class="fi fi-rr-user"></i> Hồ sơ
+                    </a>
+                    <a href="#" class="dropdown-item text-danger" onclick="logout()">
+                        <i class="fi fi-rr-sign-out-alt"></i> Đăng xuất
+                    </a>
+                </div>
+            </div>
+        </div>
+    </aside>
+
+    <main class="main-content">
+        <div class="page-header">
+            <h1 class="page-title">Quản lý nội dung và kiểm duyệt</h1>
+            <p class="text-muted mt-1">Duyệt khóa học, quản lý danh mục và bài viết</p>
+        </div>
+
+        <ul class="nav nav-tabs" id="adminTabs" role="tablist">
+            <li class="nav-item">
+                <button class="nav-link active" data-bs-toggle="tab" data-bs-target="#moderation">Duyệt khóa
+                    học</button>
+            </li>
+            <li class="nav-item">
+                <button class="nav-link" data-bs-toggle="tab" data-bs-target="#categories">Danh mục</button>
+            </li>
+            <li class="nav-item">
+                <button class="nav-link" data-bs-toggle="tab" data-bs-target="#blog">Blog & Tin tức</button>
+            </li>
+        </ul>
+
+        <div class="tab-content">
+            <!-- Course Moderation -->
+            <div class="tab-pane fade show active" id="moderation">
+                <div class="content-card">
+                    <div class="card-header">Danh sách khóa học chờ duyệt</div>
+                    <div class="table-responsive">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Khóa học</th>
+                                    <th>Giảng viên</th>
+                                    <th>Danh mục</th>
+                                    <th>Trạng thái</th>
+                                    <th>Thao tác</th>
+                                </tr>
+                            </thead>
+                            <tbody id="courseTableBody">
+                                <tr>
+                                    <td colspan="5" class="text-center py-4">Đang tải...</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- Pagination cho Courses -->
+                    <div class="d-flex justify-content-between align-items-center p-3 border-top">
+                        <div class="text-muted small" id="coursePaginationInfo">
+                            Hiển thị 0-0 trong tổng số 0 khóa học
+                        </div>
+                        <nav>
+                            <ul class="pagination pagination-sm mb-0" id="coursePaginationContainer">
+                            </ul>
+                        </nav>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Categories -->
+            <div class="tab-pane fade" id="categories">
+                <div class="content-card">
+                    <div class="card-header">
+                        <span>Danh mục khóa học</span>
+                        <button class="btn btn-primary btn-sm rounded-pill px-3" onclick="showCategoryModal()">+ Thêm
+                            mới</button>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Tên danh mục</th>
+                                    <th>Mô tả</th>
+                                    <th>Thao tác</th>
+                                </tr>
+                            </thead>
+                            <tbody id="categoryTableBody">
+                                <tr>
+                                    <td colspan="4" class="text-center py-4">Đang tải...</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- Pagination cho Categories -->
+                    <div class="d-flex justify-content-between align-items-center p-3 border-top">
+                        <div class="text-muted small" id="categoryPaginationInfo">
+                            Hiển thị 0-0 trong tổng số 0 danh mục
+                        </div>
+                        <nav>
+                            <ul class="pagination pagination-sm mb-0" id="categoryPaginationContainer">
+                            </ul>
+                        </nav>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Blog -->
+            <div class="tab-pane fade" id="blog">
+                <div class="content-card">
+                    <div class="card-header">
+                        <span>Bài viết & Tin tức</span>
+                        <button class="btn btn-primary btn-sm rounded-pill px-3" onclick="showBlogModal()">+ Tạo bài
+                            viết</button>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Bài viết</th>
+                                    <th>Tác giả</th>
+                                    <th>Trạng thái</th>
+                                    <th>Ngày tạo</th>
+                                    <th>Thao tác</th>
+                                </tr>
+                            </thead>
+                            <tbody id="blogTableBody">
+                                <tr>
+                                    <td colspan="5" class="text-center py-4">Đang tải...</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- Pagination cho Blog -->
+                    <div class="d-flex justify-content-between align-items-center p-3 border-top">
+                        <div class="text-muted small" id="blogPaginationInfo">
+                            Hiển thị 0-0 trong tổng số 0 bài viết
+                        </div>
+                        <nav>
+                            <ul class="pagination pagination-sm mb-0" id="blogPaginationContainer">
+                            </ul>
+                        </nav>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Reject Modal -->
+    <div class="modal fade" id="rejectModal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header border-0 pb-0">
+                    <h5 class="modal-title fw-bold">Từ chối khóa học</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label">Lý do từ chối (Gửi đến giảng viên)</label>
+                        <textarea id="rejectReason" class="form-control" rows="3"
+                            placeholder="Nhập lý do nội dung chưa đạt chuẩn..."></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer border-0">
+                    <button class="btn btn-light" data-bs-dismiss="modal">Hủy</button>
+                    <button class="btn btn-danger" onclick="submitReject()">Xác nhận từ chối</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Delete Course Modal -->
+    <div class="modal fade" id="deleteCourseModal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header border-0 pb-0">
+                    <h5 class="modal-title fw-bold">🗑️ Xóa khóa học</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <p>Bạn muốn xóa khóa học: <strong id="deleteCourseTitle"></strong></p>
+
+                    <div id="deleteStatusInfo" class="alert alert-info">
+                        <div class="spinner-border spinner-border-sm" role="status"></div>
+                        Đang kiểm tra thông tin...
+                    </div>
+
+                    <div class="mt-3">
+                        <div class="form-check mb-2">
+                            <input class="form-check-input" type="radio" name="deleteType" id="softDeleteOption"
+                                value="soft" checked>
+                            <label class="form-check-label" for="softDeleteOption">
+                                <strong>Ẩn khóa học</strong> (Soft Delete)
+                                <div class="small text-muted">Khóa học sẽ bị ẩn nhưng vẫn giữ trong hệ thống. Có thể
+                                    khôi phục sau.</div>
+                            </label>
+                        </div>
+                        <div class="form-check">
+                            <input class="form-check-input" type="radio" name="deleteType" id="hardDeleteOption"
+                                value="hard" disabled>
+                            <label class="form-check-label" for="hardDeleteOption">
+                                <strong>Xóa vĩnh viễn</strong> (Hard Delete)
+                                <div class="small text-muted" id="hardDeleteDesc">Chỉ khả dụng khi khóa học chưa có ai
+                                    đăng ký hoặc đã ẩn quá 1 năm.</div>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer border-0">
+                    <button class="btn btn-light" data-bs-dismiss="modal">Hủy</button>
+                    <button class="btn btn-danger" id="btnConfirmDeleteCourse" onclick="confirmDeleteCourse()">Xóa khóa
+                        học</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Category Modal -->
+    <div class="modal fade" id="categoryModal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header border-0 pb-0">
+                    <h5 class="modal-title fw-bold" id="catModalTitle">Thêm danh mục mới</h5>
+                </div>
+                <div class="modal-body">
+                    <input type="hidden" id="catId">
+                    <div class="mb-3">
+                        <label class="form-label">Tên danh mục</label>
+                        <input type="text" id="catName" class="form-control">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Mô tả</label>
+                        <textarea id="catDesc" class="form-control" rows="2"></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer border-0">
+                    <button class="btn btn-light" data-bs-dismiss="modal">Hủy</button>
+                    <button class="btn btn-primary" onclick="saveCategory()">Lưu thay đổi</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Blog Modal -->
+    <div class="modal fade" id="blogModal" tabindex="-1">
+        <div class="modal-dialog modal-lg modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header border-0 pb-0">
+                    <h5 class="modal-title fw-bold" id="blogModalTitle">Tạo bài viết mới</h5>
+                </div>
+                <div class="modal-body">
+                    <input type="hidden" id="blogId">
+                    <div class="row">
+                        <div class="col-md-12 mb-3">
+                            <label class="form-label">Tiêu đề bài viết</label>
+                            <input type="text" id="blogTitle" class="form-control" onkeyup="generateSlug()">
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Slug (Đường dẫn)</label>
+                            <input type="text" id="blogSlug" class="form-control" placeholder="tieu-de-bai-viet">
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Trạng thái</label>
+                            <select id="blogStatus" class="form-select">
+                                <option value="draft">Bản nháp</option>
+                                <option value="published">Công khai</option>
+                            </select>
+                        </div>
+                        <div class="col-md-12 mb-3">
+                            <label class="form-label">Link ảnh đại diện (Thumbnail)</label>
+                            <input type="text" id="blogThumb" class="form-control">
+                        </div>
+                        <div class="col-md-12 mb-3">
+                            <label class="form-label">Nội dung bài viết</label>
+                            <textarea id="blogContent" class="form-control" rows="10"
+                                placeholder="Viết nội dung bài viết ở đây... (Hỗ trợ HTML)"></textarea>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer border-0">
+                    <button class="btn btn-light" data-bs-dismiss="modal">Hủy</button>
+                    <button class="btn btn-primary" onclick="saveBlogPost()">Lưu bài viết</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        let selectedCourseId = null;
+
+        // Pagination settings cho Courses
+        let allCourses = [];
+        const COURSES_PER_PAGE = 10;
+        let currentCoursePage = 1;
+
+        // Pagination settings cho Categories
+        let allCategories = [];
+        const CATEGORIES_PER_PAGE = 10;
+        let currentCategoryPage = 1;
+
+        // Pagination settings cho Blog
+        let allBlogPosts = [];
+        const BLOG_PER_PAGE = 10;
+        let currentBlogPage = 1;
+
+        // Hàm phân trang chung - style đồng nhất
+        function renderPaginationCommon(containerId, currentPage, totalPages, goToPageFn) {
+            const container = document.getElementById(containerId);
+            if (totalPages <= 1) { container.innerHTML = ''; return; }
+
+            let html = '';
+
+            // Nút Previous
+            html += `<li class="page-item ${currentPage === 1 ? 'disabled' : ''}">
+                <a class="page-link" href="#" onclick="${goToPageFn}(${currentPage - 1}); return false;">&lt;</a></li>`;
+
+            // Số trang (hiển thị tối đa 5 trang)
+            for (let i = 1; i <= totalPages; i++) {
+                html += `<li class="page-item ${i === currentPage ? 'active' : ''}">
+                    <a class="page-link" href="#" onclick="${goToPageFn}(${i}); return false;">${i}</a></li>`;
+            }
+
+            // Nút Next
+            html += `<li class="page-item ${currentPage === totalPages ? 'disabled' : ''}">
+                <a class="page-link" href="#" onclick="${goToPageFn}(${currentPage + 1}); return false;">&gt;</a></li>`;
+
+            container.innerHTML = html;
+        }
+
+        document.addEventListener('DOMContentLoaded', async () => {
+            const user = JSON.parse(localStorage.getItem('user') || '{}');
+            if (user.role !== 'admin') { window.location.href = 'signin.html'; return; }
+
+            document.getElementById('sidebarName').textContent = user.full_name;
+            document.getElementById('sidebarAvatar').textContent = (user.full_name || 'A').charAt(0).toUpperCase();
+
+            await loadCourses();
+            await loadCategories();
+            await loadBlog();
+        });
+
+        async function loadBlog() {
+            try {
+                const res = await fetch('/api/blog');
+                allBlogPosts = await res.json();
+                currentBlogPage = 1;
+                renderBlogPage();
+            } catch (e) { }
+        }
+
+        function renderBlogPage() {
+            const tbody = document.getElementById('blogTableBody');
+            const totalPosts = allBlogPosts.length;
+            const totalPages = Math.ceil(totalPosts / BLOG_PER_PAGE);
+
+            if (currentBlogPage < 1) currentBlogPage = 1;
+            if (currentBlogPage > totalPages && totalPages > 0) currentBlogPage = totalPages;
+
+            const startIndex = (currentBlogPage - 1) * BLOG_PER_PAGE;
+            const endIndex = Math.min(startIndex + BLOG_PER_PAGE, totalPosts);
+            const postsToShow = allBlogPosts.slice(startIndex, endIndex);
+
+            if (totalPosts === 0) {
+                tbody.innerHTML = '<tr><td colspan="5" class="text-center py-4">Không có bài viết nào</td></tr>';
+                renderBlogPagination(0, 0);
+                return;
+            }
+
+            tbody.innerHTML = postsToShow.map(b => `
+                <tr>
+                    <td>
+                        <div class="d-flex align-items-center gap-3">
+                            <img src="${b.thumbnail || '/HINH_ANH/default-course.png'}" width="50" height="30" class="rounded" onerror="this.src='/HINH_ANH/default-course.png'">
+                            <div class="fw-bold">${b.title}</div>
+                        </div>
+                    </td>
+                    <td>${b.author_name}</td>
+                    <td><span class="status-badge status-${b.status}">${b.status === 'published' ? 'Đã đăng' : 'Nháp'}</span></td>
+                    <td class="small text-muted">${new Date(b.created_at).toLocaleDateString('vi-VN')}</td>
+                    <td>
+                        <div class="d-flex gap-2">
+                            ${b.status === 'draft' ? `
+                                <button class="btn-action btn-approve" onclick="moderateBlog(${b.id}, 'published')" title="Duyệt & Đăng"><i class="fi fi-rr-check"></i></button>
+                            ` : `
+                                <button class="btn-action" onclick="moderateBlog(${b.id}, 'draft')" title="Ẩn bài viết" style="color:#f59e0b;"><i class="fi fi-rr-eye-crossed"></i></button>
+                            `}
+                            <button class="btn-action" onclick="editBlog(${JSON.stringify(b).replace(/"/g, '&quot;')})" title="Chỉnh sửa"><i class="fi fi-rr-edit"></i></button>
+                            <button class="btn-action btn-reject" onclick="deleteBlog(${b.id})" title="Xóa"><i class="fi fi-rr-trash"></i></button>
+                        </div>
+                    </td>
+                </tr>
+            `).join('');
+
+            renderPaginationCommon('blogPaginationContainer', currentBlogPage, totalPages, 'goToBlogPage');
+            document.getElementById('blogPaginationInfo').textContent =
+                `Hiển thị ${startIndex + 1}-${endIndex} trong tổng số ${totalPosts} bài viết`;
+        }
+
+        function goToBlogPage(page) {
+            currentBlogPage = page;
+            renderBlogPage();
+        }
+
+        function showBlogModal() {
+            document.getElementById('blogModalTitle').textContent = 'Tạo bài viết mới';
+            document.getElementById('blogId').value = '';
+            document.getElementById('blogTitle').value = '';
+            document.getElementById('blogSlug').value = '';
+            document.getElementById('blogStatus').value = 'draft';
+            document.getElementById('blogThumb').value = '';
+            document.getElementById('blogContent').value = '';
+            new bootstrap.Modal(document.getElementById('blogModal')).show();
+        }
+
+        function editBlog(b) {
+            document.getElementById('blogModalTitle').textContent = 'Chỉnh sửa bài viết';
+            document.getElementById('blogId').value = b.id;
+            document.getElementById('blogTitle').value = b.title;
+            document.getElementById('blogSlug').value = b.slug;
+            document.getElementById('blogStatus').value = b.status;
+            document.getElementById('blogThumb').value = b.thumbnail || '';
+            document.getElementById('blogContent').value = b.content;
+            new bootstrap.Modal(document.getElementById('blogModal')).show();
+        }
+
+        function generateSlug() {
+            const title = document.getElementById('blogTitle').value;
+            const slug = title.toLowerCase()
+                .normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+                .replace(/đ/g, "d")
+                .replace(/[^a-z0-9 -]/g, "")
+                .replace(/\s+/g, "-")
+                .replace(/-+/g, "-");
+            document.getElementById('blogSlug').value = slug;
+        }
+
+        async function saveBlogPost() {
+            const id = document.getElementById('blogId').value;
+            const data = {
+                id,
+                title: document.getElementById('blogTitle').value,
+                slug: document.getElementById('blogSlug').value,
+                status: document.getElementById('blogStatus').value,
+                thumbnail: document.getElementById('blogThumb').value,
+                content: document.getElementById('blogContent').value
+            };
+
+            const method = id ? 'PUT' : 'POST';
+            try {
+                const res = await fetch('/api/blog', {
+                    method,
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${localStorage.getItem('token')}`
+                    },
+                    body: JSON.stringify(data)
+                });
+                if (res.ok) {
+                    bootstrap.Modal.getInstance(document.getElementById('blogModal')).hide();
+                    loadBlog();
+                }
+            } catch (e) { }
+        }
+
+        async function deleteBlog(id) {
+            if (!confirm('Xác nhận xóa bài viết này?')) return;
+            try {
+                const res = await fetch(`/api/blog/${id}`, {
+                    method: 'DELETE',
+                    headers: { 'Authorization': `Bearer ${localStorage.getItem('token')}` }
+                });
+                if (res.ok) loadBlog();
+            } catch (e) { }
+        }
+
+        // Duyệt hoặc ẩn bài viết Blog
+        async function moderateBlog(id, status) {
+            const action = status === 'published' ? 'duyệt và đăng' : 'ẩn';
+            if (!confirm(`Xác nhận ${action} bài viết này?`)) return;
+
+            try {
+                const res = await fetch('/api/blog/moderate', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${localStorage.getItem('token')}`
+                    },
+                    body: JSON.stringify({ id, status })
+                });
+
+                const data = await res.json();
+                if (res.ok) {
+                    alert('✅ ' + data.message);
+                    loadBlog();
+                } else {
+                    alert('Lỗi: ' + (data.message || 'Không thể cập nhật trạng thái'));
+                }
+            } catch (e) {
+                console.error(e);
+                alert('Lỗi kết nối server');
+            }
+        }
+
+        async function loadCourses() {
+            try {
+                const res = await fetch('/api/courses/admin/list', {
+                    headers: { 'Authorization': `Bearer ${localStorage.getItem('token')}` }
+                });
+                allCourses = await res.json();
+                currentCoursePage = 1;
+                renderCoursesPage();
+            } catch (e) {
+                console.error(e);
+            }
+        }
+
+        function renderCoursesPage() {
+            const tbody = document.getElementById('courseTableBody');
+            const totalCourses = allCourses.length;
+            const totalPages = Math.ceil(totalCourses / COURSES_PER_PAGE);
+
+            if (currentCoursePage < 1) currentCoursePage = 1;
+            if (currentCoursePage > totalPages && totalPages > 0) currentCoursePage = totalPages;
+
+            const startIndex = (currentCoursePage - 1) * COURSES_PER_PAGE;
+            const endIndex = Math.min(startIndex + COURSES_PER_PAGE, totalCourses);
+            const coursesToShow = allCourses.slice(startIndex, endIndex);
+
+            if (totalCourses === 0) {
+                tbody.innerHTML = '<tr><td colspan="5" class="text-center py-4">Không có khóa học nào</td></tr>';
+                renderCoursePagination(0, 0);
+                return;
+            }
+
+            tbody.innerHTML = coursesToShow.map(c => `
+                <tr>
+                    <td>
+                        <div class="d-flex align-items-center gap-3">
+                            <img src="${c.cover_image || '/HINH_ANH/default-course.png'}" class="course-img" onerror="this.src='/HINH_ANH/default-course.png'">
+                            <div class="fw-bold">${c.title}</div>
+                        </div>
+                    </td>
+                    <td>${c.teacher_name}</td>
+                    <td>${c.category_name || '--'}</td>
+                    <td><span class="status-badge status-${c.status}">${getStatusText(c.status)}</span></td>
+                    <td>
+                        <div class="d-flex gap-2">
+                            <a href="course-detail.html?id=${c.id}" target="_blank" class="btn-action" title="Xem trước"><i class="fi fi-rr-eye"></i></a>
+                            ${c.status === 'draft' || c.status === 'pending' ? `
+                                <button class="btn-action btn-approve" onclick="moderateCourse(${c.id}, 'published')" title="Duyệt"><i class="fi fi-rr-check"></i></button>
+                                <button class="btn-action btn-reject" onclick="showRejectModal(${c.id})" title="Từ chối"><i class="fi fi-rr-cross"></i></button>
+                            ` : ''}
+                            <button class="btn-action btn-reject" onclick="showDeleteCourseModal(${c.id}, '${c.title.replace(/'/g, "\\'")}')"><i class="fi fi-rr-trash" title="Xóa"></i></button>
+                        </div>
+                    </td>
+                </tr>
+            `).join('');
+
+            renderPaginationCommon('coursePaginationContainer', currentCoursePage, totalPages, 'goToCoursePage');
+            document.getElementById('coursePaginationInfo').textContent =
+                `Hiển thị ${startIndex + 1}-${endIndex} trong tổng số ${totalCourses} khóa học`;
+        }
+
+        function goToCoursePage(page) {
+            currentCoursePage = page;
+            renderCoursesPage();
+        }
+
+        async function loadCategories() {
+            try {
+                const res = await fetch('/api/categories');
+                allCategories = await res.json();
+                currentCategoryPage = 1;
+                renderCategoriesPage();
+            } catch (e) { }
+        }
+
+        function renderCategoriesPage() {
+            const tbody = document.getElementById('categoryTableBody');
+            const totalCats = allCategories.length;
+            const totalPages = Math.ceil(totalCats / CATEGORIES_PER_PAGE);
+
+            if (currentCategoryPage < 1) currentCategoryPage = 1;
+            if (currentCategoryPage > totalPages && totalPages > 0) currentCategoryPage = totalPages;
+
+            const startIndex = (currentCategoryPage - 1) * CATEGORIES_PER_PAGE;
+            const endIndex = Math.min(startIndex + CATEGORIES_PER_PAGE, totalCats);
+            const catsToShow = allCategories.slice(startIndex, endIndex);
+
+            if (totalCats === 0) {
+                tbody.innerHTML = '<tr><td colspan="4" class="text-center py-4">Không có danh mục nào</td></tr>';
+                renderCategoryPagination(0, 0);
+                return;
+            }
+
+            tbody.innerHTML = catsToShow.map(c => `
+                <tr>
+                    <td>#${c.id}</td>
+                    <td class="fw-bold">${c.name}</td>
+                    <td class="text-muted small">${c.description || '--'}</td>
+                    <td>
+                        <div class="d-flex gap-2">
+                            <button class="btn-action" onclick="editCat(${c.id}, '${c.name.replace(/'/g, "\\'")}', '${(c.description || '').replace(/'/g, "\\'")}')"><i class="fi fi-rr-edit"></i></button>
+                            <button class="btn-action btn-reject" onclick="deleteCat(${c.id})"><i class="fi fi-rr-trash"></i></button>
+                        </div>
+                    </td>
+                </tr>
+            `).join('');
+
+            renderPaginationCommon('categoryPaginationContainer', currentCategoryPage, totalPages, 'goToCategoryPage');
+            document.getElementById('categoryPaginationInfo').textContent =
+                `Hiển thị ${startIndex + 1}-${endIndex} trong tổng số ${totalCats} danh mục`;
+        }
+
+        function goToCategoryPage(page) {
+            currentCategoryPage = page;
+            renderCategoriesPage();
+        }
+
+        function getStatusText(s) {
+            const map = { 'draft': 'Nháp', 'pending': 'Chờ duyệt', 'published': 'Đã đăng', 'rejected': 'Từ chối' };
+            return map[s] || s;
+        }
+
+        async function moderateCourse(id, status, reason = "") {
+            try {
+                const res = await fetch('/api/courses/admin/moderate', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${localStorage.getItem('token')}`
+                    },
+                    body: JSON.stringify({ id, status, reason })
+                });
+                if (res.ok) loadCourses();
+            } catch (e) { }
+        }
+
+        function showRejectModal(id) {
+            selectedCourseId = id;
+            new bootstrap.Modal(document.getElementById('rejectModal')).show();
+        }
+
+        function submitReject() {
+            const reason = document.getElementById('rejectReason').value;
+            if (!reason) return alert('Vui lòng nhập lý do từ chối');
+            moderateCourse(selectedCourseId, 'rejected', reason);
+            bootstrap.Modal.getInstance(document.getElementById('rejectModal')).hide();
+        }
+
+        // Category Actions
+        function showCategoryModal() {
+            document.getElementById('catModalTitle').textContent = 'Thêm danh mục mới';
+            document.getElementById('catId').value = '';
+            document.getElementById('catName').value = '';
+            document.getElementById('catDesc').value = '';
+            new bootstrap.Modal(document.getElementById('categoryModal')).show();
+        }
+
+        function editCat(id, name, desc) {
+            document.getElementById('catModalTitle').textContent = 'Sửa danh mục';
+            document.getElementById('catId').value = id;
+            document.getElementById('catName').value = name;
+            document.getElementById('catDesc').value = desc;
+            new bootstrap.Modal(document.getElementById('categoryModal')).show();
+        }
+
+        async function saveCategory() {
+            const id = document.getElementById('catId').value;
+            const data = {
+                id,
+                name: document.getElementById('catName').value,
+                description: document.getElementById('catDesc').value
+            };
+
+            const method = id ? 'PUT' : 'POST';
+            try {
+                const res = await fetch('/api/categories', {
+                    method,
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${localStorage.getItem('token')}`
+                    },
+                    body: JSON.stringify(data)
+                });
+                if (res.ok) {
+                    bootstrap.Modal.getInstance(document.getElementById('categoryModal')).hide();
+                    loadCategories();
+                }
+            } catch (e) { }
+        }
+
+        async function deleteCat(id) {
+            if (!confirm('Xác nhận xóa danh mục này?')) return;
+            try {
+                const res = await fetch(`/api/categories/${id}`, {
+                    method: 'DELETE',
+                    headers: { 'Authorization': `Bearer ${localStorage.getItem('token')}` }
+                });
+                if (res.ok) loadCategories();
+            } catch (e) { }
+        }
+
+        // ==================== DELETE COURSE FUNCTIONS ====================
+        let deleteCourseId = null;
+        let canHardDeleteCourse = false;
+
+        async function showDeleteCourseModal(courseId, courseTitle) {
+            deleteCourseId = courseId;
+            document.getElementById('deleteCourseTitle').textContent = courseTitle;
+
+            // Reset options
+            document.getElementById('softDeleteOption').checked = true;
+            document.getElementById('hardDeleteOption').disabled = true;
+            document.getElementById('deleteStatusInfo').innerHTML = `
+                <div class="spinner-border spinner-border-sm" role="status"></div>
+                Đang kiểm tra thông tin...
+            `;
+            document.getElementById('deleteStatusInfo').className = 'alert alert-info';
+
+            // Show modal
+            new bootstrap.Modal(document.getElementById('deleteCourseModal')).show();
+
+            // Check delete status
+            try {
+                const res = await fetch(`/api/courses/${courseId}/delete-status`, {
+                    headers: { 'Authorization': `Bearer ${localStorage.getItem('token')}` }
+                });
+                const data = await res.json();
+
+                canHardDeleteCourse = data.canHardDelete;
+
+                let statusHtml = `
+                    <div><strong>Số học viên đăng ký:</strong> ${data.enrollmentCount}</div>
+                    <div><strong>Trạng thái:</strong> ${data.status === 'deleted' ? 'Đã ẩn' : data.status}</div>
+                `;
+
+                if (data.status === 'deleted' && data.hiddenDate) {
+                    statusHtml += `<div><strong>Ngày ẩn:</strong> ${new Date(data.hiddenDate).toLocaleDateString('vi-VN')}</div>`;
+                }
+
+                if (data.canHardDelete) {
+                    document.getElementById('hardDeleteOption').disabled = false;
+                    document.getElementById('hardDeleteDesc').innerHTML = `<span class="text-success">✓ ${data.reason}</span>`;
+                    statusHtml += `<div class="mt-2 text-success"><i class="fi fi-rr-check"></i> Có thể xóa vĩnh viễn</div>`;
+                    document.getElementById('deleteStatusInfo').className = 'alert alert-success';
+                } else {
+                    document.getElementById('hardDeleteOption').disabled = true;
+                    document.getElementById('hardDeleteDesc').innerHTML = `<span class="text-danger">✗ ${data.reason}</span>`;
+                    statusHtml += `<div class="mt-2 text-warning"><i class="fi fi-rr-info"></i> Chỉ có thể ẩn khóa học</div>`;
+                    document.getElementById('deleteStatusInfo').className = 'alert alert-warning';
+                }
+
+                document.getElementById('deleteStatusInfo').innerHTML = statusHtml;
+
+            } catch (err) {
+                console.error(err);
+                document.getElementById('deleteStatusInfo').innerHTML = 'Không thể kiểm tra thông tin. Chỉ cho phép ẩn khóa học.';
+                document.getElementById('deleteStatusInfo').className = 'alert alert-warning';
+            }
+        }
+
+        async function confirmDeleteCourse() {
+            if (!deleteCourseId) return;
+
+            const isHardDelete = document.getElementById('hardDeleteOption').checked;
+            const confirmMsg = isHardDelete
+                ? 'Bạn chắc chắn muốn XÓA VĨNH VIỄN khóa học này? Hành động này không thể hoàn tác!'
+                : 'Bạn chắc chắn muốn ẨN khóa học này?';
+
+            if (!confirm(confirmMsg)) return;
+
+            try {
+                const url = isHardDelete
+                    ? `/api/courses/${deleteCourseId}?hard=true`
+                    : `/api/courses/${deleteCourseId}`;
+
+                const res = await fetch(url, {
+                    method: 'DELETE',
+                    headers: { 'Authorization': `Bearer ${localStorage.getItem('token')}` }
+                });
+
+                const data = await res.json();
+
+                if (res.ok) {
+                    bootstrap.Modal.getInstance(document.getElementById('deleteCourseModal')).hide();
+                    alert(data.message);
+                    loadCourses();
+                } else {
+                    alert('Lỗi: ' + (data.message || 'Không thể xóa khóa học'));
+                }
+            } catch (err) {
+                console.error(err);
+                alert('Lỗi kết nối server');
+            }
+        }
+        // ==================== END DELETE COURSE ====================
+
+        function toggleDropdown(e) {
+            e.stopPropagation();
+            document.getElementById('profileDropdown').classList.toggle('show');
+        }
+        window.onclick = () => document.getElementById('profileDropdown').classList.remove('show');
+        function logout() { localStorage.clear(); window.location.href = 'signin.html'; }
+    </script>
+</body>
+
+</html>

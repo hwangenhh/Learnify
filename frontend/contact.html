@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Contact — Learnify</title>
+
+  <!-- CSS riêng trang Contact -->
+  <link rel="stylesheet" href="css/contact.css" />
+
+  <!-- Font Inter (phòng khi chưa có trong main) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <!-- Flaticon UIcons -->
+  <link rel="stylesheet" href="https://cdn-uicons.flaticon.com/uicons-regular-rounded/css/uicons-regular-rounded.css">
+</head>
+<!-- ===== Chatbot Floating Widget (drop-in) ===== -->
+<style>
+  :root {
+    --cb-primary: #6a11cb;
+    --cb-primary-2: #2575fc;
+    --cb-ink: #0f172a;
+    --cb-line: #e5e7eb;
+    --cb-bg: #ffffff;
+  }
+
+  .cb-launcher {
+    position: fixed;
+    right: 22px;
+    bottom: 22px;
+    z-index: 9999;
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    background: linear-gradient(135deg, var(--cb-primary), var(--cb-primary-2));
+    color: #fff;
+    border: none;
+    box-shadow: 0 10px 25px rgba(37, 117, 252, .35);
+    cursor: pointer;
+    font-size: 22px;
+  }
+
+  .cb-badge {
+    position: absolute;
+    top: -6px;
+    right: -6px;
+    min-width: 20px;
+    height: 20px;
+    padding: 0 6px;
+    border-radius: 10px;
+    background: #ef4444;
+    color: #fff;
+    font-size: 12px;
+    display: grid;
+    place-items: center
+  }
+
+  .cb-panel {
+    position: fixed;
+    right: 22px;
+    bottom: 90px;
+    z-index: 9999;
+    width: 340px;
+    max-height: 70vh;
+    display: none;
+    flex-direction: column;
+    background: var(--cb-bg);
+    border: 1px solid var(--cb-line);
+    border-radius: 16px;
+    box-shadow: 0 18px 36px rgba(16, 24, 40, .18);
+    overflow: hidden;
+  }
+
+  .cb-header {
+    padding: 12px 14px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: linear-gradient(135deg, var(--cb-primary), var(--cb-primary-2));
+    color: #fff;
+  }
+
+  .cb-header .cb-title {
+    font-weight: 800
+  }
+
+  .cb-header .cb-actions {
+    margin-left: auto;
+    display: flex;
+    gap: 6px
+  }
+
+  .cb-header button {
+    background: rgba(255, 255, 255, .2);
+    border: 0;
+    color: #fff;
+    width: 28px;
+    height: 28px;
+    border-radius: 8px;
+    cursor: pointer
+  }
+
+  .cb-body {
+    padding: 12px;
+    overflow: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 10px
+  }
+
+  .cb-msg {
+    display: flex;
+    gap: 8px;
+    align-items: flex-end
+  }
+
+  .cb-msg.bot .bubble {
+    background: #f3f4f6;
+    color: var(--cb-ink)
+  }
+
+  .cb-msg.user {
+    justify-content: flex-end
+  }
+
+  .cb-msg.user .bubble {
+    background: #e0ecff
+  }
+
+  .bubble {
+    max-width: 80%;
+    padding: 10px 12px;
+    border-radius: 12px;
+    line-height: 1.4;
+    font-size: 14px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, .06);
+  }
+
+  .cb-footer {
+    border-top: 1px solid var(--cb-line);
+    padding: 10px;
+    display: flex;
+    gap: 8px
+  }
+
+  .cb-input {
+    flex: 1;
+    border: 1px solid var(--cb-line);
+    border-radius: 10px;
+    padding: 10px 12px;
+    outline: none
+  }
+
+  .cb-send {
+    background: var(--cb-ink);
+    color: #fff;
+    border: 0;
+    border-radius: 10px;
+    padding: 10px 12px;
+    cursor: pointer
+  }
+
+  .cb-sugg {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap
+  }
+
+  .cb-chip {
+    background: #f3f4f6;
+    border: 1px solid var(--cb-line);
+    color: #111827;
+    border-radius: 999px;
+    padding: 6px 10px;
+    font-size: 12px;
+    cursor: pointer;
+  }
+
+  @media (max-width: 480px) {
+    .cb-panel {
+      right: 10px;
+      left: 10px;
+      width: auto
+    }
+  }
+</style>
+
+<div id="cbPanel" class="cb-panel" aria-live="polite" aria-label="Chatbot">
+  <div class="cb-header">
+    <div style="width:28px;height:28px;display:grid;place-items:center;background:#fff2;border-radius:8px">🤖</div>
+    <div class="cb-title">Learnify Chat</div>
+    <div class="cb-actions">
+      <button id="cbMin" title="Thu gọn">—</button>
+      <button id="cbClose" title="Đóng">×</button>
+    </div>
+  </div>
+  <div id="cbBody" class="cb-body"></div>
+  <div class="cb-footer">
+    <input id="cbInput" class="cb-input" type="text" placeholder="Nhập câu hỏi của bạn… (Enter để gửi)">
+    <button id="cbSend" class="cb-send">Gửi</button>
+  </div>
+</div>
+
+<button id="cbLauncher" class="cb-launcher" aria-label="Mở chat">
+  💬
+  <span id="cbBadge" class="cb-badge" style="display:none">1</span>
+</button>
+
+<script>
+  (function () {
+    const $ = (s, r = document) => r.querySelector(s);
+    const panel = $('#cbPanel'), launcher = $('#cbLauncher'), body = $('#cbBody');
+    const input = $('#cbInput'), sendBtn = $('#cbSend'), badge = $('#cbBadge');
+    const minBtn = $('#cbMin'), closeBtn = $('#cbClose');
+    const LS_KEY = 'learnify_chat_history';
+
+    // ===== Helpers =====
+    const meName = (window.Auth?.current?.()?.full_name) || 'bạn';
+    const now = () => new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' });
+    const saveHist = (h) => localStorage.setItem(LS_KEY, JSON.stringify(h));
+    const loadHist = () => { try { return JSON.parse(localStorage.getItem(LS_KEY) || '[]'); } catch { return []; } };
+    const pushMsg = (role, text) => {
+      const wrap = document.createElement('div');
+      wrap.className = 'cb-msg ' + (role === 'bot' ? 'bot' : 'user');
+      const bubble = document.createElement('div');
+      bubble.className = 'bubble';
+      bubble.innerHTML = text;
+      wrap.appendChild(bubble);
+      body.appendChild(wrap);
+      body.scrollTop = body.scrollHeight;
+    };
+
+    function showPanel(open = true) {
+      panel.style.display = open ? 'flex' : 'none';
+      if (open) { badge.style.display = 'none'; input.focus(); }
+    }
+
+    // ===== Basic rule-based bot =====
+    function reply(userText) {
+      const t = userText.trim().toLowerCase();
+      let ans = null;
+
+      // FAQs
+      if (/hello|xin chào|chao|hi|yo/.test(t)) {
+        ans = `Chào ${meName}! Mình có thể giúp gì?`;
+      } else if (/(kho[aá] học|course|học gì)/.test(t)) {
+        ans = `Bạn có thể xem tất cả khóa tại <a href="courses.html">Courses</a>. Gợi ý: Web Dev, UI/UX, Marketing.`;
+      } else if (/(gi[aá]|price|bao nhiêu|pricing)/.test(t)) {
+        ans = `Giá mỗi khóa hiển thị ngay trên thẻ khóa. Có mã giảm riêng theo đợt. Bạn cũng có thể học thử miễn phí ở một số bài.`;
+      } else if (/(thanh to[aá]n|checkout|mua)/.test(t)) {
+        ans = `Vào trang <a href="checkout.html">Thanh toán</a>, chọn MoMo / VNPay / chuyển khoản. Cần hỗ trợ hoá đơn? Gõ "hóa đơn".`;
+      } else if (/(h[oô]a đ[ôo]n|invoice|vat)/.test(t)) {
+        ans = `Điền thông tin công ty ở phần ghi chú đơn hàng, đội ngũ sẽ xuất hóa đơn VAT cho bạn.`;
+      } else if (/(gi[aă]ng vi[eê]n|instructor|teacher)/.test(t)) {
+        ans = `Bạn muốn trở thành giảng viên? Đăng ký tài khoản role "Giảng viên" tại <a href="signup.html">Đăng ký</a> và liên hệ chúng tôi để duyệt khoá.`;
+      } else if (/(đăng nh[aâ]p|sign in|login)/.test(t)) {
+        ans = `Đăng nhập tại <a href="signin.html">Đăng nhập</a>. Nếu quên mật khẩu, chọn "Quên mật khẩu".`;
+      } else if (/(li[êe]n h[eệ]|support|h[ôo] tr[ơợ])/.test(t)) {
+        ans = `Bạn có thể gửi email tới support@learnify.local hoặc vào <a href="contact.html">Liên hệ</a>.`;
+      } else if (t === 'clear' || t === '/clear') {
+        saveHist([]); body.innerHTML = ''; greet(); return;
+      } else {
+        // Fallback
+        ans = `Mình chưa chắc về câu này. Bạn có thể nói rõ hơn, hoặc xem <a href="faq.html">FAQ</a>.`;
+      }
+
+      // simulate typing
+      setTimeout(() => {
+        const hist = loadHist(); hist.push({ role: 'bot', text: ans, at: Date.now() }); saveHist(hist);
+        pushMsg('bot', ans + ` <span style="opacity:.5;font-size:12px">(${now()})</span>`);
+        suggestChips();
+      }, 400);
+    }
+
+    function handleSend() {
+      const v = input.value.trim();
+      if (!v) return;
+      const hist = loadHist(); hist.push({ role: 'user', text: v, at: Date.now() }); saveHist(hist);
+      pushMsg('user', v + ` <span style="opacity:.5;font-size:12px">(${now()})</span>`);
+      input.value = '';
+      reply(v);
+    }
+
+    function suggestChips() {
+      // Remove old chips
+      body.querySelectorAll('.cb-sugg').forEach(n => n.remove());
+      const wrap = document.createElement('div'); wrap.className = 'cb-sugg';
+      ['Khóa học nổi bật', 'Giá & ưu đãi', 'Thanh toán', 'Trở thành giảng viên'].forEach(label => {
+        const c = document.createElement('button'); c.type = 'button'; c.className = 'cb-chip'; c.textContent = label;
+        c.addEventListener('click', () => { input.value = label; handleSend(); });
+        wrap.appendChild(c);
+      });
+      body.appendChild(wrap); body.scrollTop = body.scrollHeight;
+    }
+
+    function greet() {
+      pushMsg('bot', `Xin chào ${meName}! 👋<br>Mình là trợ lý Learnify. Bạn muốn hỏi về <b>khóa học</b>, <b>giá</b> hay <b>thanh toán</b>?<br><span style="opacity:.5;font-size:12px">gõ <code>clear</code> để xoá lịch sử</span>`);
+      suggestChips();
+    }
+
+    // ===== Init =====
+    const hist = loadHist();
+    if (hist.length) {
+      hist.forEach(m => pushMsg(m.role, m.text + ` <span style="opacity:.5;font-size:12px">(${new Date(m.at).toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' })})</span>`));
+    } else {
+      // badge hiển thị tin mới (gợi mở)
+      badge.style.display = 'grid';
+    }
+
+    // Events
+    launcher.addEventListener('click', () => showPanel(panel.style.display !== 'flex'));
+    minBtn.addEventListener('click', () => showPanel(false));
+    closeBtn.addEventListener('click', () => showPanel(false));
+    sendBtn.addEventListener('click', handleSend);
+    input.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); handleSend(); } });
+
+    // Auto greet when first open
+    const observer = new MutationObserver(() => {
+      if (panel.style.display === 'flex' && body.children.length === 0) greet();
+    });
+    observer.observe(panel, { attributes: true, attributeFilter: ['style'] });
+
+    // If there was history but panel closed, still allow greet on open if empty
+    if (hist.length === 0) { /* greet on first open via observer */ }
+  })();
+</script>
+<!-- ===== /Chatbot Floating Widget ===== -->
+
+<body>
+
+  <!-- =================== NAVBAR =================== -->
+  <div id="header-placeholder"></div>
+
+  <!-- =================== HERO =================== -->
+  <section class="hero">
+    <div class="container hero-content">
+      <div class="hero-text">
+        <h1>Liên hệ với chúng tôi</h1>
+        <p>Câu hỏi, hợp tác hay hỗ trợ — chúng tôi sẵn sàng giúp bạn thành công.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- =================== CONTACT SECTION =================== -->
+  <section class="contact container">
+    <div class="contact-wrapper">
+      <!-- Info card -->
+      <aside class="contact-info">
+        <h3>Thông tin liên hệ</h3>
+        <p>Chúng tôi thường phản hồi trong vòng 24 giờ trong ngày làm việc.</p>
+
+        <ul class="info-list">
+          <li>📧 hello@learnify.com</li>
+          <li>📞 +84 (028) 3820 1234</li>
+          <li>📍 123 Đường Học Tập, Quận 1, TP.HCM</li>
+        </ul>
+
+        <div class="socials">
+          <a href="#" aria-label="Facebook"></a>
+          <a href="#" aria-label="Twitter"></a>
+          <a href="#" aria-label="LinkedIn"></a>
+          <a href="#" aria-label="YouTube"></a>
+        </div>
+
+        <div class="hours">
+          <h4>Giờ làm việc</h4>
+          <p>Thứ 2 – Thứ 6: 9:00 – 18:00</p>
+          <p>Thứ 7 – CN: Nghỉ</p>
+        </div>
+      </aside>
+
+      <!-- Form -->
+      <form class="contact-form" action="#" method="post">
+        <div class="form-row">
+          <div class="form-group">
+            <label for="firstName">Tên</label>
+            <input id="firstName" name="firstName" type="text" placeholder="Nguyễn" required />
+          </div>
+          <div class="form-group">
+            <label for="lastName">Họ</label>
+            <input id="lastName" name="lastName" type="text" placeholder="Văn A" required />
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group full">
+            <label for="email">Địa chỉ email</label>
+            <input id="email" name="email" type="email" placeholder="nguyenvana@example.com" required />
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group half">
+            <label for="subject">Chủ đề</label>
+            <select id="subject" name="subject" class="select">
+              <option>Câu hỏi chung</option>
+              <option>Hỗ trợ khóa học</option>
+              <option>Hợp tác</option>
+              <option>Thanh toán</option>
+            </select>
+          </div>
+          <div class="form-group half">
+            <label for="orderId">ID Đơn hàng / Ghi danh (tùy chọn)</label>
+            <input id="orderId" name="orderId" type="text" placeholder="ví dụ: ENR-2025-00123" />
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group full">
+            <label for="message">Nội dung</label>
+            <textarea id="message" name="message" rows="6"
+              placeholder="Cho chúng tôi biết cách chúng tôi có thể giúp bạn…" required></textarea>
+          </div>
+        </div>
+
+        <div class="form-actions">
+          <button type="submit" class="btn-primary">Gửi tin nhắn</button>
+          <p class="disclaimer">Bằng cách gửi, bạn đồng ý với Điều khoản và Chính sách Bảo mật của chúng tôi.</p>
+        </div>
+      </form>
+    </div>
+  </section>
+
+  <!-- =================== BẢN ĐỒ =================== -->
+  <section class="map container">
+    <!-- Google Maps embed for District 1, Ho Chi Minh City -->
+    <iframe title="Bản đồ văn phòng Learnify"
+      src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3919.4967374427966!2d106.69519831533396!3d10.775355592321655!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x31752f4b3330bcc9%3A0xd4a0cf4d52a2d7c8!2zVHLGsOG7nW5nIMSQ4bqhaSBo4buNYyBLaG9hIGjhu41jIFThu7Egbmhpw6puIC0gxJDhuqFpIGjhu41jIFF14buRYyBnaWEgVFAuSENNIC0gVk5VSENNIOKAkyBDxqEgc-G7nyAx!5e0!3m2!1svi!2s!4v1736404748000!5m2!1svi!2s"
+      width="100%" height="400" style="border:0; border-radius: 12px;" allowfullscreen="" loading="lazy"
+      referrerpolicy="no-referrer-when-downgrade">
+    </iframe>
+  </section>
+
+  <!-- =================== FAQ (TÙY CHỌN) =================== -->
+  <section class="faq container">
+    <h2>Câu hỏi thường gặp</h2>
+    <div class="faq-grid">
+      <details>
+        <summary>Bộ phận hỗ trợ thường phản hồi trong bao lâu?</summary>
+        <p>Chúng tôi phản hồi trong vòng 24 giờ trong ngày làm việc.</p>
+      </details>
+      <details>
+        <summary>Tôi có thể được hoàn tiền không?</summary>
+        <p>Có, trong vòng 7 ngày nếu bạn đã học ít hơn 10% nội dung khóa học.</p>
+      </details>
+      <details>
+        <summary>Bạn có cung cấp gói team hoặc doanh nghiệp không?</summary>
+        <p>Có. Liên hệ với chúng tôi về quy mô nhóm và mục tiêu đào tạo để được tư vấn gói phù hợp.</p>
+      </details>
+    </div>
+  </section>
+
+  <!-- =================== FOOTER =================== -->
+  <div id="footer-placeholder"></div>
+
+  <script src="js/components.js"></script>
+  <script src="js/auth.js"></script>
+</body>
+
+</html>

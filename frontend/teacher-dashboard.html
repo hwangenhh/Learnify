@@ -1,0 +1,1301 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard Giảng viên | Learnify</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn-uicons.flaticon.com/uicons-regular-rounded/css/uicons-regular-rounded.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --brand-1: #6a11cb;
+            --brand-2: #2575fc;
+            --sidebar-width: 260px;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #fafafa;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        /* ========== SIDEBAR ========== */
+        .sidebar {
+            position: fixed;
+            left: 0;
+            top: 0;
+            width: var(--sidebar-width);
+            height: 100vh;
+            background: #fff;
+            border-right: 1px solid #dbdbdb;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            z-index: 100;
+        }
+
+        .sidebar-logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 10px 12px;
+            margin-bottom: 30px;
+            text-decoration: none;
+        }
+
+        .sidebar-logo img {
+            width: 36px;
+            height: 36px;
+        }
+
+        .sidebar-logo span {
+            font-size: 1.5rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, var(--brand-1), var(--brand-2));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .sidebar-menu {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .menu-item {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            padding: 14px 16px;
+            border-radius: 12px;
+            text-decoration: none;
+            color: #262626;
+            font-size: 1rem;
+            transition: all 0.2s;
+        }
+
+        .menu-item:hover {
+            background: #f5f5f5;
+        }
+
+        .menu-item.active {
+            background: linear-gradient(135deg, #667eea15, #764ba215);
+            font-weight: 700;
+        }
+
+        .menu-item.active .menu-icon {
+            color: var(--brand-1);
+        }
+
+        .menu-icon {
+            font-size: 1.5rem;
+            width: 28px;
+            text-align: center;
+        }
+
+        .menu-label {
+            font-weight: 500;
+        }
+
+        .sidebar-footer {
+            padding-top: 20px;
+            border-top: 1px solid #dbdbdb;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px;
+            border-radius: 12px;
+            cursor: pointer;
+        }
+
+        .user-info:hover {
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        /* Dropdown Menu */
+        .user-dropdown {
+            position: absolute;
+            bottom: 100%;
+            left: 0;
+            width: 100%;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 -4px 12px rgba(0, 0, 0, 0.15);
+            padding: 8px 0;
+            display: none;
+            z-index: 100;
+            margin-bottom: 12px;
+            animation: slideUp 0.2s ease-out;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .user-dropdown.show {
+            display: block;
+        }
+
+        .dropdown-item {
+            padding: 12px 20px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            color: #333;
+            font-size: 0.95rem;
+            cursor: pointer;
+            transition: background 0.2s;
+            text-decoration: none;
+        }
+
+        .dropdown-item:hover {
+            background: #f3f4f6;
+        }
+
+        .dropdown-item.logout {
+            color: #ef4444;
+            border-top: 1px solid #eee;
+        }
+
+        .dropdown-item i {
+            font-size: 1.2rem;
+            width: 24px;
+            text-align: center;
+        }
+
+        .sidebar.collapsed .sidebar-footer {
+            padding: 20px 10px;
+        }
+
+        .user-avatar {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--brand-1), var(--brand-2));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #fff;
+            font-weight: 700;
+            font-size: 1.1rem;
+        }
+
+        .user-name {
+            font-weight: 600;
+            font-size: 0.95rem;
+            color: #262626;
+        }
+
+        .user-role {
+            font-size: 0.8rem;
+            color: #8e8e8e;
+        }
+
+        /* ========== MAIN CONTENT ========== */
+        .main-content {
+            margin-left: var(--sidebar-width);
+            padding: 30px 40px;
+            min-height: 100vh;
+        }
+
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+
+        .page-title {
+            font-size: 1.75rem;
+            font-weight: 700;
+            color: #262626;
+        }
+
+        .page-subtitle {
+            color: #8e8e8e;
+            margin-top: 4px;
+        }
+
+        .btn-create {
+            background: linear-gradient(135deg, var(--brand-1), var(--brand-2));
+            color: #fff;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 10px;
+            font-weight: 600;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: opacity 0.2s;
+        }
+
+        .btn-create:hover {
+            opacity: 0.9;
+            color: #fff;
+        }
+
+        /* Stats Cards */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 24px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: #fff;
+            border: 1px solid #dbdbdb;
+            border-radius: 16px;
+            padding: 24px;
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .stat-icon {
+            width: 60px;
+            height: 60px;
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.8rem;
+        }
+
+        .stat-icon.purple {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+        }
+
+        .stat-icon.blue {
+            background: linear-gradient(135deg, #4facfe, #00f2fe);
+        }
+
+        .stat-icon.green {
+            background: linear-gradient(135deg, #43e97b, #38f9d7);
+        }
+
+        .stat-value {
+            font-size: 2rem;
+            font-weight: 800;
+            color: #262626;
+        }
+
+        .stat-label {
+            color: #8e8e8e;
+            font-size: 0.9rem;
+        }
+
+        /* Content Cards */
+        .content-card {
+            background: #fff;
+            border: 1px solid #dbdbdb;
+            border-radius: 16px;
+            margin-bottom: 24px;
+            overflow: hidden;
+        }
+
+        .card-header {
+            padding: 20px 24px;
+            border-bottom: 1px solid #efefef;
+            font-weight: 700;
+            font-size: 1.1rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .card-body {
+            padding: 0;
+        }
+
+        /* Table Styles */
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .data-table th {
+            text-align: left;
+            padding: 14px 20px;
+            background: #fafafa;
+            font-weight: 600;
+            color: #8e8e8e;
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .data-table td {
+            padding: 16px 20px;
+            border-bottom: 1px solid #efefef;
+            color: #262626;
+        }
+
+        .data-table tr:last-child td {
+            border-bottom: none;
+        }
+
+        .data-table tr:hover {
+            background: #fafafa;
+        }
+
+        .course-cell {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .course-thumb {
+            width: 50px;
+            height: 50px;
+            border-radius: 8px;
+            object-fit: cover;
+            background: linear-gradient(135deg, #6a11cb, #2575fc);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #fff;
+            font-size: 1.5rem;
+            flex-shrink: 0;
+        }
+
+        .course-thumb-placeholder {
+            width: 50px;
+            height: 50px;
+            border-radius: 8px;
+            background: linear-gradient(135deg, #6a11cb, #2575fc);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #fff;
+            font-size: 1.3rem;
+            flex-shrink: 0;
+        }
+
+        .course-title {
+            font-weight: 600;
+        }
+
+        .course-price {
+            font-size: 0.85rem;
+            color: #8e8e8e;
+        }
+
+        .badge-status {
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        .badge-published {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .badge-draft {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .btn-view {
+            padding: 8px 16px;
+            border: 1px solid #dbdbdb;
+            border-radius: 8px;
+            background: #fff;
+            color: #262626;
+            font-weight: 600;
+            font-size: 0.85rem;
+            cursor: pointer;
+            text-decoration: none;
+            transition: all 0.2s;
+        }
+
+        .btn-view:hover {
+            background: #262626;
+            color: #fff;
+            border-color: #262626;
+        }
+
+        .text-success {
+            color: #22c55e !important;
+            font-weight: 700;
+        }
+
+        .text-primary {
+            color: var(--brand-1) !important;
+            font-weight: 700;
+        }
+
+        /* Charts Section */
+        .charts-section {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 24px;
+            margin-bottom: 24px;
+        }
+
+        .chart-box {
+            background: #fff;
+            border: 1px solid #dbdbdb;
+            border-radius: 16px;
+            padding: 24px;
+        }
+
+        .chart-title {
+            font-size: 1.1rem;
+            font-weight: 700;
+            margin-bottom: 20px;
+            color: #262626;
+        }
+
+        .chart-wrapper {
+            height: 280px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        @media (max-width: 992px) {
+            .charts-section {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 50px 20px;
+            color: #8e8e8e;
+        }
+
+        /* Responsive */
+        @media (max-width: 1200px) {
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .sidebar {
+                width: 80px;
+                padding: 15px;
+            }
+
+            .sidebar-logo span,
+            .menu-label,
+            .user-name,
+            .user-role {
+                display: none;
+            }
+
+            .main-content {
+                margin-left: 80px;
+                padding: 20px;
+            }
+        }
+
+        /* Pagination */
+        .pagination-container {
+            padding: 16px 20px;
+            text-align: center;
+            border-top: 1px solid #efefef;
+        }
+
+        .pagination-info {
+            color: #8e8e8e;
+            font-size: 14px;
+            margin-bottom: 12px;
+        }
+
+        .pagination {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 4px;
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        .pagination li {
+            display: inline-block;
+        }
+
+        .pagination .page-btn {
+            min-width: 36px;
+            height: 36px;
+            border: 1px solid #dbdbdb;
+            background: #fff;
+            color: #262626;
+            font-size: 14px;
+            font-weight: 500;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0 10px;
+        }
+
+        .pagination .page-btn:hover:not(:disabled):not(.active) {
+            background: #f5f5f5;
+            border-color: var(--brand-1);
+            color: var(--brand-1);
+        }
+
+        .pagination .page-btn.active {
+            background: linear-gradient(135deg, var(--brand-1), var(--brand-2));
+            color: #fff;
+            border-color: transparent;
+        }
+
+        .pagination .page-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+    </style>
+</head>
+
+<body>
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+        <a href="index.html" class="sidebar-logo">
+            <img src="/HINH_ANH/logo.png" alt="Learnify">
+            <span>Learnify</span>
+        </a>
+
+        <nav class="sidebar-menu">
+            <!-- TEACHER SECTION -->
+            <div id="teacherSection">
+                <a href="teacher-dashboard.html" class="menu-item active">
+                    <span class="menu-icon">📊</span>
+                    <span class="menu-label">Thống kê bán hàng</span>
+                </a>
+                <a href="teacher-courses.html" class="menu-item">
+                    <span class="menu-icon">📚</span>
+                    <span class="menu-label">Khóa học</span>
+                </a>
+                <a href="teacher-qa.html" class="menu-item">
+                    <span class="menu-icon">💬</span>
+                    <span class="menu-label">Q&A</span>
+                </a>
+            </div>
+
+            <!-- ADMIN SECTION -->
+            <div id="adminSection" style="display: none;">
+                <div class="menu-divider"
+                    style="padding: 15px 12px 5px; font-size: 0.75rem; font-weight: 700; color: #8e8e8e; text-transform: uppercase; letter-spacing: 1px;">
+                    Admin</div>
+                <a href="admin-content.html" class="menu-item">
+                    <span class="menu-icon">📂</span>
+                    <span class="menu-label">Nội dung & Kiểm duyệt</span>
+                </a>
+                <a href="admin-users.html" class="menu-item">
+                    <span class="menu-icon">👥</span>
+                    <span class="menu-label">Quản lý người dùng</span>
+                </a>
+                <!-- <a href="admin-payments.html" class="menu-item">
+                    <span class="menu-icon">💳</span>
+                    <span class="menu-label">Quản lý tài chính</span>
+                </a> -->
+            </div>
+        </nav>
+
+        <div class="sidebar-footer">
+            <div class="user-info" id="teacherProfileTrigger" style="cursor: pointer; position: relative;">
+                <div class="user-avatar" id="userAvatar">T</div>
+                <div>
+                    <div class="user-name" id="userName">Teacher</div>
+                    <div class="user-role">Giảng viên</div>
+                </div>
+                <!-- Dropdown Menu -->
+                <div class="user-dropdown" id="teacherProfileDropdown">
+                    <div class="dropdown-item" onclick="showProfileInfo()">
+                        <i class="fi fi-rr-user"></i> Thông tin tài khoản
+                    </div>
+                    <div class="dropdown-item logout" onclick="handleLogout()">
+                        <i class="fi fi-rr-sign-out-alt"></i> Đăng xuất
+                    </div>
+                </div>
+            </div>
+        </div>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content">
+        <div class="page-header">
+            <div>
+                <h1 class="page-title">Dashboard</h1>
+                <p class="page-subtitle">Tổng quan hoạt động giảng dạy của bạn</p>
+            </div>
+
+        </div>
+
+        <!-- TEACHER DASHBOARD CONTENT -->
+        <div id="teacherDashboardContent">
+            <!-- Stats -->
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-icon purple">📚</div>
+                    <div>
+                        <div class="stat-value" id="statCourses">0</div>
+                        <div class="stat-label">Khóa học</div>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon blue">👥</div>
+                    <div>
+                        <div class="stat-value" id="statStudents">0</div>
+                        <div class="stat-label">Học viên</div>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon green">💰</div>
+                    <div>
+                        <div class="stat-value" id="statRevenue">0đ</div>
+                        <div class="stat-label">Doanh thu</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Charts Section -->
+            <div class="charts-section">
+                <div class="chart-box">
+                    <div class="chart-title">🥧 Doanh thu theo khóa học</div>
+                    <div class="chart-wrapper">
+                        <canvas id="revenuePieChart"></canvas>
+                    </div>
+                </div>
+                <div class="chart-box">
+                    <div class="chart-title">📊 Số học viên theo khóa học</div>
+                    <div class="chart-wrapper">
+                        <canvas id="studentsPieChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Courses Table -->
+            <div class="content-card">
+                <div class="card-header">📊 Khóa học của tôi</div>
+                <div class="card-body">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Khóa học</th>
+                                <th>Học viên</th>
+                                <th>Doanh thu</th>
+                                <th>Trạng thái</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+                        <tbody id="coursesTable">
+                            <tr>
+                                <td colspan="5" class="empty-state">
+                                    <div class="spinner-border spinner-border-sm me-2"></div>
+                                    Đang tải...
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <!-- Pagination Courses -->
+                <div class="pagination-container">
+                    <div class="pagination-info" id="coursesPaginationInfo">Hiển thị 0-0 trong tổng số 0 khóa học</div>
+                    <ul class="pagination" id="coursesPagination"></ul>
+                </div>
+            </div>
+
+            <!-- Recent Students -->
+            <div class="content-card">
+                <div class="card-header">👥 Học viên gần đây</div>
+                <div class="card-body">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Học viên</th>
+                                <th>Email</th>
+                                <th>Khóa học</th>
+                                <th>Ngày đăng ký</th>
+                            </tr>
+                        </thead>
+                        <tbody id="studentsTable">
+                            <tr>
+                                <td colspan="4" class="empty-state">
+                                    <div class="spinner-border spinner-border-sm me-2"></div>
+                                    Đang tải...
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <!-- Pagination Students -->
+                <div class="pagination-container">
+                    <div class="pagination-info" id="studentsPaginationInfo">Hiển thị 0-0 trong tổng số 0 học viên</div>
+                    <ul class="pagination" id="studentsPagination"></ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- ADMIN DASHBOARD CONTENT -->
+        <div id="adminDashboardContent" style="display: none;">
+            <div class="content-card p-5 text-center">
+                <div style="font-size: 5rem; margin-bottom: 20px;">🏢</div>
+                <h2>Chào mừng Quản trị viên!</h2>
+                <p class="text-muted">Vui lòng chọn một tính năng quản trị từ menu bên trái để bắt đầu điều hành hệ
+                    thống Learnify.</p>
+                <div class="mt-4 d-flex gap-3 justify-content-center">
+                    <div class="p-4 bg-light rounded-4" style="width: 150px;">
+                        <h4 class="fw-bold mb-1">💰</h4>
+                        <div class="small">Doanh thu</div>
+                    </div>
+                    <div class="p-4 bg-light rounded-4" style="width: 150px;">
+                        <h4 class="fw-bold mb-1">👥</h4>
+                        <div class="small">Người dùng</div>
+                    </div>
+                    <div class="p-4 bg-light rounded-4" style="width: 150px;">
+                        <h4 class="fw-bold mb-1">👨‍🏫</h4>
+                        <div class="small">Giảng viên</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Logout Confirmation Modal -->
+    <div class="modal fade" id="logoutModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content border-0 shadow-lg" style="border-radius: 20px; overflow: hidden;">
+                <div class="modal-body text-center p-5">
+                    <div class="mb-4">
+                        <div style="font-size: 4rem; margin-bottom: 20px;">🚪</div>
+                        <h3 class="fw-bold">Xác nhận đăng xuất</h3>
+                        <p class="text-muted">Bạn có chắc chắn muốn đăng xuất khỏi hệ thống?</p>
+                    </div>
+                    <div class="d-flex gap-3 justify-content-center">
+                        <button type="button" class="btn btn-light px-4 py-2" data-bs-dismiss="modal"
+                            style="border-radius: 12px; font-weight: 600; min-width: 120px;">Hủy bỏ</button>
+                        <button type="button" class="btn btn-danger px-4 py-2" onclick="confirmLogout()"
+                            style="border-radius: 12px; font-weight: 600; min-width: 120px; background: linear-gradient(135deg, #6a11cb, #2575fc); border: none;">
+                            Đăng xuất
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Format VND
+        const fmtVND = (n) => (n || 0).toLocaleString('vi-VN') + 'đ';
+
+        // Format date
+        const fmtDate = (d) => {
+            const date = new Date(d);
+            return date.toLocaleDateString('vi-VN');
+        };
+
+        // Pagination variables
+        let allDashboardCourses = [];
+        let allDashboardStudents = [];
+        const DASHBOARD_COURSES_PER_PAGE = 5;
+        const DASHBOARD_STUDENTS_PER_PAGE = 5;
+        let currentCoursesPage = 1;
+        let currentStudentsPage = 1;
+
+        // Check auth and load data
+        document.addEventListener('DOMContentLoaded', async () => {
+            const user = JSON.parse(localStorage.getItem('user') || '{}');
+            const token = localStorage.getItem('token');
+
+            // Check if logged in and is teacher
+            if (!token || !user.id) {
+                alert('Vui lòng đăng nhập!');
+                window.location.href = 'signin.html';
+                return;
+            }
+
+            if (!['teacher', 'admin'].includes(user.role)) {
+                alert('Bạn không có quyền truy cập trang này!');
+                window.location.href = 'dashboard.html';
+                return;
+            }
+
+            // Render initial data
+            renderUserInfo(user);
+
+            // Background sync with server to ensure fresh data (e.g. full_name updates)
+            fetch('/api/auth/me', {
+                headers: { 'Authorization': `Bearer ${token}` }
+            })
+                .then(res => res.json())
+                .then(freshUser => {
+                    if (freshUser.id) {
+                        // Update role visibility
+                        if (freshUser.role === 'admin') {
+                            const adminSection = document.getElementById('adminSection');
+                            if (adminSection) adminSection.style.display = 'block';
+                        }
+
+                        // Update localStorage if changed
+                        const mergedUser = { ...user, ...freshUser };
+                        if (JSON.stringify(mergedUser) !== JSON.stringify(user)) {
+                            localStorage.setItem('user', JSON.stringify(mergedUser));
+                            renderUserInfo(mergedUser);
+                        }
+                    }
+                })
+                .catch(e => console.error('Auth sync failed', e));
+
+            // renderUserInfo handles visibility
+
+            // Load data
+            await loadStats();
+            await loadCourses();
+            await loadStudents();
+        });
+
+        function renderUserInfo(u) {
+            const userNameEl = document.getElementById('userName');
+            const userAvatarEl = document.getElementById('userAvatar');
+            const userRoleEl = document.querySelector('.user-role');
+            const pageTitle = document.querySelector('.page-title');
+            const pageSubtitle = document.querySelector('.page-subtitle');
+
+            const teacherSection = document.getElementById('teacherSection');
+            const adminSection = document.getElementById('adminSection');
+            const teacherDashboardContent = document.getElementById('teacherDashboardContent');
+            const adminDashboardContent = document.getElementById('adminDashboardContent');
+
+            if (userNameEl) userNameEl.textContent = u.full_name || 'User';
+            if (userAvatarEl) userAvatarEl.textContent = (u.full_name || 'U').charAt(0).toUpperCase();
+
+            if (u.role === 'admin') {
+                if (userRoleEl) userRoleEl.textContent = 'Quản trị viên';
+
+                // Show Admin specific UI
+                if (adminSection) adminSection.style.display = 'block';
+                if (adminDashboardContent) adminDashboardContent.style.display = 'block';
+
+                // Hide Teacher specific UI
+                if (teacherSection) teacherSection.style.display = 'none';
+                if (teacherDashboardContent) teacherDashboardContent.style.display = 'none';
+
+                // Update Header
+                if (pageTitle && (pageTitle.textContent === 'Dashboard' || pageTitle.innerText.includes('ADMIN'))) {
+                    pageTitle.innerHTML = '<span style="color: #ff4d4d; margin-right: 10px;">🔴 ADMIN</span> Dashboard';
+                    if (pageSubtitle) pageSubtitle.textContent = 'Hệ thống quản trị toàn diện Learntify';
+                }
+            } else {
+                if (userRoleEl) userRoleEl.textContent = 'Giảng viên';
+
+                // Show Teacher specific UI
+                if (teacherSection) teacherSection.style.display = 'block';
+                if (teacherDashboardContent) teacherDashboardContent.style.display = 'block';
+
+                // Hide Admin specific UI
+                if (adminSection) adminSection.style.display = 'none';
+                if (adminDashboardContent) adminDashboardContent.style.display = 'none';
+
+                // Restore default header if role changes (unlikely without logout but good practice)
+                if (pageTitle && pageTitle.innerText.includes('ADMIN')) {
+                    pageTitle.textContent = 'Dashboard';
+                    if (pageSubtitle) pageSubtitle.textContent = 'Tổng quan hoạt động giảng dạy của bạn';
+                }
+            }
+        }
+
+        // Load stats
+        // Load stats
+        async function loadStats() {
+            try {
+                const token = localStorage.getItem('token');
+                const res = await fetch('/api/teacher/stats', {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+
+                if (res.ok) {
+                    const data = await res.json();
+                    document.getElementById('statCourses').textContent = data.totalCourses;
+                    document.getElementById('statStudents').textContent = data.totalStudents;
+                    document.getElementById('statRevenue').textContent = fmtVND(data.totalRevenue);
+                }
+            } catch (err) {
+                console.error('Error loading stats:', err);
+            }
+        }
+
+
+        // Load stats
+        async function loadStats() {
+            try {
+                const token = localStorage.getItem('token');
+                const res = await fetch('/api/teacher/stats', {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+
+                if (res.ok) {
+                    const data = await res.json();
+                    document.getElementById('statCourses').textContent = data.totalCourses;
+                    document.getElementById('statStudents').textContent = data.totalStudents;
+                    document.getElementById('statRevenue').textContent = fmtVND(data.totalRevenue);
+                }
+            } catch (err) {
+                console.error('Error loading stats:', err);
+            }
+        }
+
+        // Load courses
+        async function loadCourses() {
+            try {
+                const token = localStorage.getItem('token');
+                const res = await fetch('/api/teacher/courses', {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+
+                if (res.ok) {
+                    allDashboardCourses = await res.json();
+
+                    // Render pie charts with course data
+                    renderPieCharts(allDashboardCourses);
+
+                    if (allDashboardCourses.length === 0) {
+                        document.getElementById('coursesTable').innerHTML = `
+                            <tr>
+                                <td colspan="5" class="empty-state">
+                                    Bạn chưa có khóa học nào. <a href="courses.html">Tạo khóa học đầu tiên</a>
+                                </td>
+                            </tr>
+                        `;
+                        document.getElementById('coursesPaginationInfo').style.display = 'none';
+                        document.getElementById('coursesPagination').innerHTML = '';
+                        return;
+                    }
+
+                    currentCoursesPage = 1;
+                    renderCoursesPage();
+                }
+            } catch (err) {
+                console.error('Error loading courses:', err);
+            }
+        }
+
+        function renderCoursesPage() {
+            const tbody = document.getElementById('coursesTable');
+            const totalCourses = allDashboardCourses.length;
+            const totalPages = Math.ceil(totalCourses / DASHBOARD_COURSES_PER_PAGE);
+
+            if (currentCoursesPage < 1) currentCoursesPage = 1;
+            if (currentCoursesPage > totalPages && totalPages > 0) currentCoursesPage = totalPages;
+
+            const startIndex = (currentCoursesPage - 1) * DASHBOARD_COURSES_PER_PAGE;
+            const endIndex = Math.min(startIndex + DASHBOARD_COURSES_PER_PAGE, totalCourses);
+            const coursesToShow = allDashboardCourses.slice(startIndex, endIndex);
+
+            tbody.innerHTML = coursesToShow.map(course => `
+                <tr>
+                    <td>
+                        <div class="course-cell">
+                            ${course.cover_image
+                    ? `<img src="${course.cover_image}" alt="" class="course-thumb" onerror="this.outerHTML='<div class=course-thumb-placeholder>📚</div>'">`
+                    : '<div class="course-thumb-placeholder">📚</div>'
+                }
+                            <div>
+                                <div class="course-title">${course.title}</div>
+                                <div class="course-price">${fmtVND(course.price)}</div>
+                            </div>
+                        </div>
+                    </td>
+                    <td><span class="text-primary">${course.student_count}</span> học viên</td>
+                    <td class="text-success">${fmtVND(course.revenue)}</td>
+                    <td>
+                        <span class="badge-status ${course.status === 'published' ? 'badge-published' : 'badge-draft'}">
+                            ${course.status === 'published' ? 'Đã xuất bản' : 'Bản nháp'}
+                        </span>
+                    </td>
+                    <td>
+                        <a href="course-detail.html?id=${course.id}" class="btn-view">Xem</a>
+                    </td>
+                </tr>
+            `).join('');
+
+            renderCoursesPagination(totalPages);
+
+            // Update pagination info
+            const paginationInfo = document.getElementById('coursesPaginationInfo');
+            if (paginationInfo) {
+                paginationInfo.style.display = 'block';
+                paginationInfo.textContent = `Hiển thị ${startIndex + 1}-${endIndex} trong tổng số ${totalCourses} khóa học`;
+            }
+        }
+
+        function renderCoursesPagination(totalPages) {
+            const paginationEl = document.getElementById('coursesPagination');
+            if (!paginationEl || totalPages <= 1) {
+                paginationEl.innerHTML = '';
+                return;
+            }
+
+            let html = '';
+            html += `<li><button class="page-btn" onclick="goToCoursesPage(${currentCoursesPage - 1})" ${currentCoursesPage === 1 ? 'disabled' : ''}>&lt;</button></li>`;
+
+            for (let i = 1; i <= totalPages; i++) {
+                html += `<li><button class="page-btn ${i === currentCoursesPage ? 'active' : ''}" onclick="goToCoursesPage(${i})">${i}</button></li>`;
+            }
+
+            html += `<li><button class="page-btn" onclick="goToCoursesPage(${currentCoursesPage + 1})" ${currentCoursesPage === totalPages ? 'disabled' : ''}>&gt;</button></li>`;
+
+            paginationEl.innerHTML = html;
+        }
+
+        function goToCoursesPage(page) {
+            currentCoursesPage = page;
+            renderCoursesPage();
+        }
+
+        // Render Pie Charts
+        let revenueChart = null;
+        let studentsChart = null;
+
+        function renderPieCharts(courses) {
+            if (!courses || courses.length === 0) {
+                document.getElementById('revenuePieChart').parentElement.innerHTML = '<div style="color:#8e8e8e;text-align:center;">Chưa có dữ liệu</div>';
+                document.getElementById('studentsPieChart').parentElement.innerHTML = '<div style="color:#8e8e8e;text-align:center;">Chưa có dữ liệu</div>';
+                return;
+            }
+
+            const labels = courses.map(c => c.title.length > 18 ? c.title.substring(0, 18) + '...' : c.title);
+            const revenueData = courses.map(c => c.revenue || 0);
+            const studentData = courses.map(c => c.student_count || 0);
+
+            // Beautiful gradient colors
+            const colors = [
+                '#6a11cb', '#2575fc', '#f093fb', '#f5576c',
+                '#4facfe', '#00f2fe', '#43e97b', '#38f9d7',
+                '#fa709a', '#fee140', '#30cfd0', '#330867'
+            ];
+            const backgroundColors = courses.map((_, i) => colors[i % colors.length]);
+
+            // Revenue Pie Chart
+            const revenueCtx = document.getElementById('revenuePieChart').getContext('2d');
+            if (revenueChart) revenueChart.destroy();
+
+            revenueChart = new Chart(revenueCtx, {
+                type: 'doughnut',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        data: revenueData,
+                        backgroundColor: backgroundColors,
+                        borderWidth: 2,
+                        borderColor: '#fff'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'right',
+                            labels: { padding: 12, usePointStyle: true, font: { size: 11 } }
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function (ctx) {
+                                    const val = ctx.raw;
+                                    const total = ctx.dataset.data.reduce((a, b) => a + b, 0);
+                                    const pct = total > 0 ? ((val / total) * 100).toFixed(1) : 0;
+                                    return `${fmtVND(val)} (${pct}%)`;
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+
+            // Students Pie Chart
+            const studentsCtx = document.getElementById('studentsPieChart').getContext('2d');
+            if (studentsChart) studentsChart.destroy();
+
+            studentsChart = new Chart(studentsCtx, {
+                type: 'doughnut',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        data: studentData,
+                        backgroundColor: backgroundColors,
+                        borderWidth: 2,
+                        borderColor: '#fff'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'right',
+                            labels: { padding: 12, usePointStyle: true, font: { size: 11 } }
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function (ctx) {
+                                    const val = ctx.raw;
+                                    const total = ctx.dataset.data.reduce((a, b) => a + b, 0);
+                                    const pct = total > 0 ? ((val / total) * 100).toFixed(1) : 0;
+                                    return `${val} học viên (${pct}%)`;
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        // Load students
+        async function loadStudents() {
+            try {
+                const token = localStorage.getItem('token');
+                const res = await fetch('/api/teacher/students', {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+
+                if (res.ok) {
+                    allDashboardStudents = await res.json();
+
+                    if (allDashboardStudents.length === 0) {
+                        document.getElementById('studentsTable').innerHTML = `
+                            <tr>
+                                <td colspan="4" class="empty-state">
+                                    Chưa có học viên nào đăng ký khóa học của bạn.
+                                </td>
+                            </tr>
+                        `;
+                        document.getElementById('studentsPaginationInfo').style.display = 'none';
+                        document.getElementById('studentsPagination').innerHTML = '';
+                        return;
+                    }
+
+                    currentStudentsPage = 1;
+                    renderStudentsPage();
+                }
+            } catch (err) {
+                console.error('Error loading students:', err);
+            }
+        }
+
+        function renderStudentsPage() {
+            const tbody = document.getElementById('studentsTable');
+            const totalStudents = allDashboardStudents.length;
+            const totalPages = Math.ceil(totalStudents / DASHBOARD_STUDENTS_PER_PAGE);
+
+            if (currentStudentsPage < 1) currentStudentsPage = 1;
+            if (currentStudentsPage > totalPages && totalPages > 0) currentStudentsPage = totalPages;
+
+            const startIndex = (currentStudentsPage - 1) * DASHBOARD_STUDENTS_PER_PAGE;
+            const endIndex = Math.min(startIndex + DASHBOARD_STUDENTS_PER_PAGE, totalStudents);
+            const studentsToShow = allDashboardStudents.slice(startIndex, endIndex);
+
+            tbody.innerHTML = studentsToShow.map(s => `
+                <tr>
+                    <td><strong>${s.full_name}</strong></td>
+                    <td style="color: #8e8e8e;">${s.email}</td>
+                    <td>${s.course_title}</td>
+                    <td>${fmtDate(s.enrolled_at)}</td>
+                </tr>
+            `).join('');
+
+            renderStudentsPagination(totalPages);
+
+            // Update pagination info
+            const paginationInfo = document.getElementById('studentsPaginationInfo');
+            if (paginationInfo) {
+                paginationInfo.style.display = 'block';
+                paginationInfo.textContent = `Hiển thị ${startIndex + 1}-${endIndex} trong tổng số ${totalStudents} học viên`;
+            }
+        }
+
+        function renderStudentsPagination(totalPages) {
+            const paginationEl = document.getElementById('studentsPagination');
+            if (!paginationEl || totalPages <= 1) {
+                paginationEl.innerHTML = '';
+                return;
+            }
+
+            let html = '';
+            html += `<li><button class="page-btn" onclick="goToStudentsPage(${currentStudentsPage - 1})" ${currentStudentsPage === 1 ? 'disabled' : ''}>&lt;</button></li>`;
+
+            for (let i = 1; i <= totalPages; i++) {
+                html += `<li><button class="page-btn ${i === currentStudentsPage ? 'active' : ''}" onclick="goToStudentsPage(${i})">${i}</button></li>`;
+            }
+
+            html += `<li><button class="page-btn" onclick="goToStudentsPage(${currentStudentsPage + 1})" ${currentStudentsPage === totalPages ? 'disabled' : ''}>&gt;</button></li>`;
+
+            paginationEl.innerHTML = html;
+        }
+
+        function goToStudentsPage(page) {
+            currentStudentsPage = page;
+            renderStudentsPage();
+        }
+
+        // Dropdown Toggle
+        const teacherProfileTrigger = document.getElementById('teacherProfileTrigger');
+        const teacherProfileDropdown = document.getElementById('teacherProfileDropdown');
+
+        if (teacherProfileTrigger && teacherProfileDropdown) {
+            teacherProfileTrigger.addEventListener('click', (e) => {
+                e.stopPropagation();
+                teacherProfileDropdown.classList.toggle('show');
+            });
+
+            // Close dropdown when clicking outside
+            document.addEventListener('click', (e) => {
+                if (!teacherProfileTrigger.contains(e.target)) {
+                    teacherProfileDropdown.classList.remove('show');
+                }
+            });
+        }
+
+        // Show Profile Info
+        function showProfileInfo() {
+            window.location.href = 'teacher-profile.html';
+        }
+
+        // Logout
+        function handleLogout() {
+            const logoutModal = new bootstrap.Modal(document.getElementById('logoutModal'));
+            logoutModal.show();
+        }
+
+        function confirmLogout() {
+            localStorage.removeItem('token');
+            localStorage.removeItem('user');
+            window.location.href = 'signin.html';
+        }
+    </script>
+</body>
+
+</html>

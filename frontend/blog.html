@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Blog - Learnify</title>
+  <link rel="stylesheet" href="css/blog.css">
+  <!-- Flaticon UIcons -->
+  <link rel="stylesheet" href="https://cdn-uicons.flaticon.com/uicons-regular-rounded/css/uicons-regular-rounded.css">
+</head>
+<!-- ===== Chatbot Floating Widget (drop-in) ===== -->
+<style>
+  :root {
+    --cb-primary: #6a11cb;
+    --cb-primary-2: #2575fc;
+    --cb-ink: #0f172a;
+    --cb-line: #e5e7eb;
+    --cb-bg: #ffffff;
+  }
+
+  .cb-launcher {
+    position: fixed;
+    right: 22px;
+    bottom: 22px;
+    z-index: 9999;
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    background: linear-gradient(135deg, var(--cb-primary), var(--cb-primary-2));
+    color: #fff;
+    border: none;
+    box-shadow: 0 10px 25px rgba(37, 117, 252, .35);
+    cursor: pointer;
+    font-size: 22px;
+  }
+
+  .cb-badge {
+    position: absolute;
+    top: -6px;
+    right: -6px;
+    min-width: 20px;
+    height: 20px;
+    padding: 0 6px;
+    border-radius: 10px;
+    background: #ef4444;
+    color: #fff;
+    font-size: 12px;
+    display: grid;
+    place-items: center
+  }
+
+  .cb-panel {
+    position: fixed;
+    right: 22px;
+    bottom: 90px;
+    z-index: 9999;
+    width: 340px;
+    max-height: 70vh;
+    display: none;
+    flex-direction: column;
+    background: var(--cb-bg);
+    border: 1px solid var(--cb-line);
+    border-radius: 16px;
+    box-shadow: 0 18px 36px rgba(16, 24, 40, .18);
+    overflow: hidden;
+  }
+
+  .cb-header {
+    padding: 12px 14px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: linear-gradient(135deg, var(--cb-primary), var(--cb-primary-2));
+    color: #fff;
+  }
+
+  .cb-header .cb-title {
+    font-weight: 800
+  }
+
+  .cb-header .cb-actions {
+    margin-left: auto;
+    display: flex;
+    gap: 6px
+  }
+
+  .cb-header button {
+    background: rgba(255, 255, 255, .2);
+    border: 0;
+    color: #fff;
+    width: 28px;
+    height: 28px;
+    border-radius: 8px;
+    cursor: pointer
+  }
+
+  .cb-body {
+    padding: 12px;
+    overflow: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 10px
+  }
+
+  .cb-msg {
+    display: flex;
+    gap: 8px;
+    align-items: flex-end
+  }
+
+  .cb-msg.bot .bubble {
+    background: #f3f4f6;
+    color: var(--cb-ink)
+  }
+
+  .cb-msg.user {
+    justify-content: flex-end
+  }
+
+  .cb-msg.user .bubble {
+    background: #e0ecff
+  }
+
+  .bubble {
+    max-width: 80%;
+    padding: 10px 12px;
+    border-radius: 12px;
+    line-height: 1.4;
+    font-size: 14px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, .06);
+  }
+
+  .cb-footer {
+    border-top: 1px solid var(--cb-line);
+    padding: 10px;
+    display: flex;
+    gap: 8px
+  }
+
+  .cb-input {
+    flex: 1;
+    border: 1px solid var(--cb-line);
+    border-radius: 10px;
+    padding: 10px 12px;
+    outline: none
+  }
+
+  .cb-send {
+    background: var(--cb-ink);
+    color: #fff;
+    border: 0;
+    border-radius: 10px;
+    padding: 10px 12px;
+    cursor: pointer
+  }
+
+  .cb-sugg {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap
+  }
+
+  .cb-chip {
+    background: #f3f4f6;
+    border: 1px solid var(--cb-line);
+    color: #111827;
+    border-radius: 999px;
+    padding: 6px 10px;
+    font-size: 12px;
+    cursor: pointer;
+  }
+
+  @media (max-width: 480px) {
+    .cb-panel {
+      right: 10px;
+      left: 10px;
+      width: auto
+    }
+  }
+</style>
+
+<div id="cbPanel" class="cb-panel" aria-live="polite" aria-label="Chatbot">
+  <div class="cb-header">
+    <div style="width:28px;height:28px;display:grid;place-items:center;background:#fff2;border-radius:8px">🤖</div>
+    <div class="cb-title">Learnify Chat</div>
+    <div class="cb-actions">
+      <button id="cbMin" title="Thu gọn">—</button>
+      <button id="cbClose" title="Đóng">×</button>
+    </div>
+  </div>
+  <div id="cbBody" class="cb-body"></div>
+  <div class="cb-footer">
+    <input id="cbInput" class="cb-input" type="text" placeholder="Nhập câu hỏi của bạn… (Enter để gửi)">
+    <button id="cbSend" class="cb-send">Gửi</button>
+  </div>
+</div>
+
+<button id="cbLauncher" class="cb-launcher" aria-label="Mở chat">
+  💬
+  <span id="cbBadge" class="cb-badge" style="display:none">1</span>
+</button>
+
+<script>
+  (function () {
+    const $ = (s, r = document) => r.querySelector(s);
+    const panel = $('#cbPanel'), launcher = $('#cbLauncher'), body = $('#cbBody');
+    const input = $('#cbInput'), sendBtn = $('#cbSend'), badge = $('#cbBadge');
+    const minBtn = $('#cbMin'), closeBtn = $('#cbClose');
+    const LS_KEY = 'learnify_chat_history';
+
+    // ===== Helpers =====
+    const meName = (window.Auth?.current?.()?.full_name) || 'bạn';
+    const now = () => new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' });
+    const saveHist = (h) => localStorage.setItem(LS_KEY, JSON.stringify(h));
+    const loadHist = () => { try { return JSON.parse(localStorage.getItem(LS_KEY) || '[]'); } catch { return []; } };
+    const pushMsg = (role, text) => {
+      const wrap = document.createElement('div');
+      wrap.className = 'cb-msg ' + (role === 'bot' ? 'bot' : 'user');
+      const bubble = document.createElement('div');
+      bubble.className = 'bubble';
+      bubble.innerHTML = text;
+      wrap.appendChild(bubble);
+      body.appendChild(wrap);
+      body.scrollTop = body.scrollHeight;
+    };
+
+    function showPanel(open = true) {
+      panel.style.display = open ? 'flex' : 'none';
+      if (open) { badge.style.display = 'none'; input.focus(); }
+    }
+
+    // ===== Basic rule-based bot =====
+    function reply(userText) {
+      const t = userText.trim().toLowerCase();
+      let ans = null;
+
+      // FAQs
+      if (/hello|xin chào|chao|hi|yo/.test(t)) {
+        ans = `Chào ${meName}! Mình có thể giúp gì?`;
+      } else if (/(kho[aá] học|course|học gì)/.test(t)) {
+        ans = `Bạn có thể xem tất cả khóa tại <a href="courses.html">Courses</a>. Gợi ý: Web Dev, UI/UX, Marketing.`;
+      } else if (/(gi[aá]|price|bao nhiêu|pricing)/.test(t)) {
+        ans = `Giá mỗi khóa hiển thị ngay trên thẻ khóa. Có mã giảm riêng theo đợt. Bạn cũng có thể học thử miễn phí ở một số bài.`;
+      } else if (/(thanh to[aá]n|checkout|mua)/.test(t)) {
+        ans = `Vào trang <a href="checkout.html">Thanh toán</a>, chọn MoMo / VNPay / chuyển khoản. Cần hỗ trợ hoá đơn? Gõ "hóa đơn".`;
+      } else if (/(h[oô]a đ[ôo]n|invoice|vat)/.test(t)) {
+        ans = `Điền thông tin công ty ở phần ghi chú đơn hàng, đội ngũ sẽ xuất hóa đơn VAT cho bạn.`;
+      } else if (/(gi[aă]ng vi[eê]n|instructor|teacher)/.test(t)) {
+        ans = `Bạn muốn trở thành giảng viên? Đăng ký tài khoản role "Giảng viên" tại <a href="signup.html">Đăng ký</a> và liên hệ chúng tôi để duyệt khoá.`;
+      } else if (/(đăng nh[aâ]p|sign in|login)/.test(t)) {
+        ans = `Đăng nhập tại <a href="signin.html">Đăng nhập</a>. Nếu quên mật khẩu, chọn "Quên mật khẩu".`;
+      } else if (/(li[êe]n h[eệ]|support|h[ôo] tr[ơợ])/.test(t)) {
+        ans = `Bạn có thể gửi email tới support@learnify.local hoặc vào <a href="contact.html">Liên hệ</a>.`;
+      } else if (t === 'clear' || t === '/clear') {
+        saveHist([]); body.innerHTML = ''; greet(); return;
+      } else {
+        // Fallback
+        ans = `Mình chưa chắc về câu này. Bạn có thể nói rõ hơn, hoặc xem <a href="faq.html">FAQ</a>.`;
+      }
+
+      // simulate typing
+      setTimeout(() => {
+        const hist = loadHist(); hist.push({ role: 'bot', text: ans, at: Date.now() }); saveHist(hist);
+        pushMsg('bot', ans + ` <span style="opacity:.5;font-size:12px">(${now()})</span>`);
+        suggestChips();
+      }, 400);
+    }
+
+    function handleSend() {
+      const v = input.value.trim();
+      if (!v) return;
+      const hist = loadHist(); hist.push({ role: 'user', text: v, at: Date.now() }); saveHist(hist);
+      pushMsg('user', v + ` <span style="opacity:.5;font-size:12px">(${now()})</span>`);
+      input.value = '';
+      reply(v);
+    }
+
+    function suggestChips() {
+      // Remove old chips
+      body.querySelectorAll('.cb-sugg').forEach(n => n.remove());
+      const wrap = document.createElement('div'); wrap.className = 'cb-sugg';
+      ['Khóa học nổi bật', 'Giá & ưu đãi', 'Thanh toán', 'Trở thành giảng viên'].forEach(label => {
+        const c = document.createElement('button'); c.type = 'button'; c.className = 'cb-chip'; c.textContent = label;
+        c.addEventListener('click', () => { input.value = label; handleSend(); });
+        wrap.appendChild(c);
+      });
+      body.appendChild(wrap); body.scrollTop = body.scrollHeight;
+    }
+
+    function greet() {
+      pushMsg('bot', `Xin chào ${meName}! 👋<br>Mình là trợ lý Learnify. Bạn muốn hỏi về <b>khóa học</b>, <b>giá</b> hay <b>thanh toán</b>?<br><span style="opacity:.5;font-size:12px">gõ <code>clear</code> để xoá lịch sử</span>`);
+      suggestChips();
+    }
+
+    // ===== Init =====
+    const hist = loadHist();
+    if (hist.length) {
+      hist.forEach(m => pushMsg(m.role, m.text + ` <span style="opacity:.5;font-size:12px">(${new Date(m.at).toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' })})</span>`));
+    } else {
+      // badge hiển thị tin mới (gợi mở)
+      badge.style.display = 'grid';
+    }
+
+    // Events
+    launcher.addEventListener('click', () => showPanel(panel.style.display !== 'flex'));
+    minBtn.addEventListener('click', () => showPanel(false));
+    closeBtn.addEventListener('click', () => showPanel(false));
+    sendBtn.addEventListener('click', handleSend);
+    input.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); handleSend(); } });
+
+    // Auto greet when first open
+    const observer = new MutationObserver(() => {
+      if (panel.style.display === 'flex' && body.children.length === 0) greet();
+    });
+    observer.observe(panel, { attributes: true, attributeFilter: ['style'] });
+
+    // If there was history but panel closed, still allow greet on open if empty
+    if (hist.length === 0) { /* greet on first open via observer */ }
+  })();
+</script>
+<!-- ===== /Chatbot Floating Widget ===== -->
+
+<body>
+  <!-- Navbar -->
+  <div id="header-placeholder"></div>
+
+  <!-- Hero -->
+  <section class="page-hero blog-hero">
+    <div class="container hero-content">
+      <div>
+        <h1>Học tập, Phát triển, Thành công</h1>
+        <p>Khám phá kiến thức, mẹo vặt và câu chuyện từ cộng đồng người học và giảng viên</p>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- Latest Articles -->
+  <section class="articles container">
+    <div class="articles-header">
+      <h2>Bài viết mới nhất</h2>
+      <div class="tabs">
+        <button class="active">Tất cả</button>
+        <button>Công nghệ</button>
+        <button>Học tập</button>
+        <button>Sự nghiệp</button>
+      </div>
+    </div>
+
+    <div class="articles-content">
+      <!-- Main Articles -->
+      <div class="articles-list">
+        <article class="article-feature">
+          <img src="https://img.freepik.com/free-photo/group-people-working-out-business-plan-office_1303-15806.jpg"
+            alt="">
+          <div>
+            <span class="badge">Nổi bật</span>
+            <h3>Tương lai của học trực tuyến: AI và Cá nhân hóa</h3>
+            <p>Khám phá cách trí tuệ nhân tạo đang cách mạng hóa và cá nhân hóa trải nghiệm học tập trực tuyến.</p>
+            <span class="author">Sarah Johnson · 15 thg 12, 2024</span>
+          </div>
+        </article>
+
+        <div class="article-grid">
+          <article>
+            <img src="https://img.freepik.com/free-photo/students-learning-online_52683-14138.jpg" alt="">
+            <h4>5 phương pháp học tập hiệu quả cho người học trực tuyến</h4>
+            <span class="meta">Emily Chen · 10 thg 12, 2024</span>
+          </article>
+          <article>
+            <img src="https://img.freepik.com/free-photo/business-coaching-concept_23-2148905494.jpg" alt="">
+            <h4>Xây dựng thương hiệu cá nhân cho giảng viên trực tuyến</h4>
+            <span class="meta">David Rodriguez · 08 thg 12, 2024</span>
+          </article>
+          <article>
+            <img src="https://img.freepik.com/free-photo/young-woman-using-mobile-learning_23-2149272278.jpg" alt="">
+            <h4>Mobile Learning: Giáo dục trong tầm tay bạn</h4>
+            <span class="meta">Lisa Thompson · 05 thg 12, 2024</span>
+          </article>
+          <article>
+            <img src="https://img.freepik.com/free-photo/teacher-explaining-lesson-students_23-2148901234.jpg" alt="">
+            <h4>Tạo lớp học ảo thu hút và thú vị</h4>
+            <span class="meta">Michael Chen · 03 thg 12, 2024</span>
+          </article>
+        </div>
+      </div>
+
+      <!-- Sidebar -->
+      <aside class="sidebar">
+        <div class="subscribe-card">
+          <h4>Cập nhật thông tin</h4>
+          <p>Nhận bài viết và mẹo học tập mới nhất qua email.</p>
+          <input type="email" placeholder="Địa chỉ email của bạn">
+          <button>Đăng ký ngay</button>
+        </div>
+        <div class="popular-posts">
+          <h4>Bài viết phổ biến</h4>
+          <ul>
+            <li>📘 Top 10 ứng dụng học tập năm 2024</li>
+            <li>💡 Cách duy trì động lực khi học trực tuyến</li>
+            <li>🎓 Giá trị của các chứng chỉ trực tuyến</li>
+          </ul>
+        </div>
+        <div class="categories">
+          <h4>Danh mục</h4>
+          <ul>
+            <li>Mẹo học tập (12)</li>
+            <li>Công nghệ (8)</li>
+            <li>Phát triển sự nghiệp (15)</li>
+            <li>Phương pháp giảng dạy (6)</li>
+          </ul>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <div id="footer-placeholder"></div>
+  <script src="js/components.js"></script>
+  <script src="js/auth.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', async () => {
+      try {
+        const res = await fetch('/api/blog');
+        const posts = await res.json();
+        const publishedPosts = posts.filter(p => p.status === 'published');
+
+        if (publishedPosts.length === 0) {
+          document.querySelector('.articles-content').innerHTML = '<div class="text-center py-5 w-100">Chưa có bài viết nào được đăng.</div>';
+          return;
+        }
+
+
+
+        // Render ALL posts as horizontal cards (like the featured one)
+        const html = publishedPosts.map(p => {
+          // Trích xuất đoạn text ngắn từ content HTML
+          const tempDiv = document.createElement('div');
+          tempDiv.innerHTML = p.content;
+          const textContent = tempDiv.textContent || tempDiv.innerText || '';
+          const shortDesc = textContent.substring(0, 150) + '...';
+
+          return `
+          <article class="article-feature" onclick="location.href='blog-detail.html?slug=${p.slug}'" style="cursor:pointer; transition: transform 0.2s;">
+            <img src="${p.thumbnail || '/HINH_ANH/default-course.png'}" onerror="this.src='/HINH_ANH/default-course.png'" alt="${p.title}"
+                 style="width: 280px; height: 180px; object-fit: cover;">
+            <div style="flex: 1; display: flex; flex-direction: column; justify-content: center;">
+              <div style="margin-bottom: 8px;"><span class="badge">Mới</span></div>
+              <h3 style="margin: 0 0 10px; font-size: 1.4rem;">${p.title}</h3>
+              <p style="color: #6b7280; font-size: 0.95rem; line-height: 1.5; margin-bottom: 12px;">${shortDesc}</p>
+              <span class="author" style="font-size: 0.85rem; color: #888;">${p.author_name || 'Admin'} · ${new Date(p.created_at).toLocaleDateString('vi-VN')}</span>
+            </div>
+          </article>
+          `;
+        }).join('');
+
+        document.querySelector('.articles-list').innerHTML = html;
+
+      } catch (e) {
+        console.error('Lỗi khi tải blog:', e);
+      }
+    });
+  </script>
+</body>
+
+</html>

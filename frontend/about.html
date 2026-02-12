@@ -1,0 +1,698 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>About Learnify</title>
+
+  <!-- CSS riêng trang About (đã đồng nhất navbar với index) -->
+  <link rel="stylesheet" href="css/about.css" />
+
+  <!-- Font Inter (phòng khi chưa có trong main) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <!-- Flaticon UIcons -->
+  <link rel="stylesheet" href="https://cdn-uicons.flaticon.com/uicons-regular-rounded/css/uicons-regular-rounded.css">
+</head>
+<!-- ===== Chatbot Floating Widget (drop-in) ===== -->
+<style>
+  :root {
+    --cb-primary: #6a11cb;
+    --cb-primary-2: #2575fc;
+    --cb-ink: #0f172a;
+    --cb-line: #e5e7eb;
+    --cb-bg: #ffffff;
+  }
+
+  .cb-launcher {
+    position: fixed;
+    right: 22px;
+    bottom: 22px;
+    z-index: 9999;
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    background: linear-gradient(135deg, var(--cb-primary), var(--cb-primary-2));
+    color: #fff;
+    border: none;
+    box-shadow: 0 10px 25px rgba(37, 117, 252, .35);
+    cursor: pointer;
+    font-size: 22px;
+  }
+
+  .cb-badge {
+    position: absolute;
+    top: -6px;
+    right: -6px;
+    min-width: 20px;
+    height: 20px;
+    padding: 0 6px;
+    border-radius: 10px;
+    background: #ef4444;
+    color: #fff;
+    font-size: 12px;
+    display: grid;
+    place-items: center
+  }
+
+  .cb-panel {
+    position: fixed;
+    right: 22px;
+    bottom: 90px;
+    z-index: 9999;
+    width: 340px;
+    max-height: 70vh;
+    display: none;
+    flex-direction: column;
+    background: var(--cb-bg);
+    border: 1px solid var(--cb-line);
+    border-radius: 16px;
+    box-shadow: 0 18px 36px rgba(16, 24, 40, .18);
+    overflow: hidden;
+  }
+
+  .cb-header {
+    padding: 12px 14px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: linear-gradient(135deg, var(--cb-primary), var(--cb-primary-2));
+    color: #fff;
+  }
+
+  .cb-header .cb-title {
+    font-weight: 800
+  }
+
+  .cb-header .cb-actions {
+    margin-left: auto;
+    display: flex;
+    gap: 6px
+  }
+
+  .cb-header button {
+    background: rgba(255, 255, 255, .2);
+    border: 0;
+    color: #fff;
+    width: 28px;
+    height: 28px;
+    border-radius: 8px;
+    cursor: pointer
+  }
+
+  .cb-body {
+    padding: 12px;
+    overflow: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 10px
+  }
+
+  .cb-msg {
+    display: flex;
+    gap: 8px;
+    align-items: flex-end
+  }
+
+  .cb-msg.bot .bubble {
+    background: #f3f4f6;
+    color: var(--cb-ink)
+  }
+
+  .cb-msg.user {
+    justify-content: flex-end
+  }
+
+  .cb-msg.user .bubble {
+    background: #e0ecff
+  }
+
+  .bubble {
+    max-width: 80%;
+    padding: 10px 12px;
+    border-radius: 12px;
+    line-height: 1.4;
+    font-size: 14px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, .06);
+  }
+
+  .cb-footer {
+    border-top: 1px solid var(--cb-line);
+    padding: 10px;
+    display: flex;
+    gap: 8px
+  }
+
+  .cb-input {
+    flex: 1;
+    border: 1px solid var(--cb-line);
+    border-radius: 10px;
+    padding: 10px 12px;
+    outline: none
+  }
+
+  .cb-send {
+    background: var(--cb-ink);
+    color: #fff;
+    border: 0;
+    border-radius: 10px;
+    padding: 10px 12px;
+    cursor: pointer
+  }
+
+  .cb-sugg {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap
+  }
+
+  .cb-chip {
+    background: #f3f4f6;
+    border: 1px solid var(--cb-line);
+    color: #111827;
+    border-radius: 999px;
+    padding: 6px 10px;
+    font-size: 12px;
+    cursor: pointer;
+  }
+
+  @media (max-width: 480px) {
+    .cb-panel {
+      right: 10px;
+      left: 10px;
+      width: auto
+    }
+  }
+</style>
+
+<div id="cbPanel" class="cb-panel" aria-live="polite" aria-label="Chatbot">
+  <div class="cb-header">
+    <div style="width:28px;height:28px;display:grid;place-items:center;background:#fff2;border-radius:8px">🤖</div>
+    <div class="cb-title">Learnify Chat</div>
+    <div class="cb-actions">
+      <button id="cbMin" title="Thu gọn">—</button>
+      <button id="cbClose" title="Đóng">×</button>
+    </div>
+  </div>
+  <div id="cbBody" class="cb-body"></div>
+  <div class="cb-footer">
+    <input id="cbInput" class="cb-input" type="text" placeholder="Nhập câu hỏi của bạn… (Enter để gửi)">
+    <button id="cbSend" class="cb-send">Gửi</button>
+  </div>
+</div>
+
+<button id="cbLauncher" class="cb-launcher" aria-label="Mở chat">
+  💬
+  <span id="cbBadge" class="cb-badge" style="display:none">1</span>
+</button>
+
+<script>
+  (function () {
+    const $ = (s, r = document) => r.querySelector(s);
+    const panel = $('#cbPanel'), launcher = $('#cbLauncher'), body = $('#cbBody');
+    const input = $('#cbInput'), sendBtn = $('#cbSend'), badge = $('#cbBadge');
+    const minBtn = $('#cbMin'), closeBtn = $('#cbClose');
+    const LS_KEY = 'learnify_chat_history';
+
+    // ===== Helpers =====
+    const meName = (window.Auth?.current?.()?.full_name) || 'bạn';
+    const now = () => new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' });
+    const saveHist = (h) => localStorage.setItem(LS_KEY, JSON.stringify(h));
+    const loadHist = () => { try { return JSON.parse(localStorage.getItem(LS_KEY) || '[]'); } catch { return []; } };
+    const pushMsg = (role, text) => {
+      const wrap = document.createElement('div');
+      wrap.className = 'cb-msg ' + (role === 'bot' ? 'bot' : 'user');
+      const bubble = document.createElement('div');
+      bubble.className = 'bubble';
+      bubble.innerHTML = text;
+      wrap.appendChild(bubble);
+      body.appendChild(wrap);
+      body.scrollTop = body.scrollHeight;
+    };
+
+    function showPanel(open = true) {
+      panel.style.display = open ? 'flex' : 'none';
+      if (open) { badge.style.display = 'none'; input.focus(); }
+    }
+
+    // ===== Basic rule-based bot =====
+    function reply(userText) {
+      const t = userText.trim().toLowerCase();
+      let ans = null;
+
+      // FAQs
+      if (/hello|xin chào|chao|hi|yo/.test(t)) {
+        ans = `Chào ${meName}! Mình có thể giúp gì?`;
+      } else if (/(kho[aá] học|course|học gì)/.test(t)) {
+        ans = `Bạn có thể xem tất cả khóa tại <a href="courses.html">Courses</a>. Gợi ý: Web Dev, UI/UX, Marketing.`;
+      } else if (/(gi[aá]|price|bao nhiêu|pricing)/.test(t)) {
+        ans = `Giá mỗi khóa hiển thị ngay trên thẻ khóa. Có mã giảm riêng theo đợt. Bạn cũng có thể học thử miễn phí ở một số bài.`;
+      } else if (/(thanh to[aá]n|checkout|mua)/.test(t)) {
+        ans = `Vào trang <a href="checkout.html">Thanh toán</a>, chọn MoMo / VNPay / chuyển khoản. Cần hỗ trợ hoá đơn? Gõ "hóa đơn".`;
+      } else if (/(h[oô]a đ[ôo]n|invoice|vat)/.test(t)) {
+        ans = `Điền thông tin công ty ở phần ghi chú đơn hàng, đội ngũ sẽ xuất hóa đơn VAT cho bạn.`;
+      } else if (/(gi[aă]ng vi[eê]n|instructor|teacher)/.test(t)) {
+        ans = `Bạn muốn trở thành giảng viên? Đăng ký tài khoản role "Giảng viên" tại <a href="signup.html">Đăng ký</a> và liên hệ chúng tôi để duyệt khoá.`;
+      } else if (/(đăng nh[aâ]p|sign in|login)/.test(t)) {
+        ans = `Đăng nhập tại <a href="signin.html">Đăng nhập</a>. Nếu quên mật khẩu, chọn "Quên mật khẩu".`;
+      } else if (/(li[êe]n h[eệ]|support|h[ôo] tr[ơợ])/.test(t)) {
+        ans = `Bạn có thể gửi email tới support@learnify.local hoặc vào <a href="contact.html">Liên hệ</a>.`;
+      } else if (t === 'clear' || t === '/clear') {
+        saveHist([]); body.innerHTML = ''; greet(); return;
+      } else {
+        // Fallback
+        ans = `Mình chưa chắc về câu này. Bạn có thể nói rõ hơn, hoặc xem <a href="faq.html">FAQ</a>.`;
+      }
+
+      // simulate typing
+      setTimeout(() => {
+        const hist = loadHist(); hist.push({ role: 'bot', text: ans, at: Date.now() }); saveHist(hist);
+        pushMsg('bot', ans + ` <span style="opacity:.5;font-size:12px">(${now()})</span>`);
+        suggestChips();
+      }, 400);
+    }
+
+    function handleSend() {
+      const v = input.value.trim();
+      if (!v) return;
+      const hist = loadHist(); hist.push({ role: 'user', text: v, at: Date.now() }); saveHist(hist);
+      pushMsg('user', v + ` <span style="opacity:.5;font-size:12px">(${now()})</span>`);
+      input.value = '';
+      reply(v);
+    }
+
+    function suggestChips() {
+      // Remove old chips
+      body.querySelectorAll('.cb-sugg').forEach(n => n.remove());
+      const wrap = document.createElement('div'); wrap.className = 'cb-sugg';
+      ['Khóa học nổi bật', 'Giá & ưu đãi', 'Thanh toán', 'Trở thành giảng viên'].forEach(label => {
+        const c = document.createElement('button'); c.type = 'button'; c.className = 'cb-chip'; c.textContent = label;
+        c.addEventListener('click', () => { input.value = label; handleSend(); });
+        wrap.appendChild(c);
+      });
+      body.appendChild(wrap); body.scrollTop = body.scrollHeight;
+    }
+
+    function greet() {
+      pushMsg('bot', `Xin chào ${meName}! 👋<br>Mình là trợ lý Learnify. Bạn muốn hỏi về <b>khóa học</b>, <b>giá</b> hay <b>thanh toán</b>?<br><span style="opacity:.5;font-size:12px">gõ <code>clear</code> để xoá lịch sử</span>`);
+      suggestChips();
+    }
+
+    // ===== Init =====
+    const hist = loadHist();
+    if (hist.length) {
+      hist.forEach(m => pushMsg(m.role, m.text + ` <span style="opacity:.5;font-size:12px">(${new Date(m.at).toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' })})</span>`));
+    } else {
+      // badge hiển thị tin mới (gợi mở)
+      badge.style.display = 'grid';
+    }
+
+    // Events
+    launcher.addEventListener('click', () => showPanel(panel.style.display !== 'flex'));
+    minBtn.addEventListener('click', () => showPanel(false));
+    closeBtn.addEventListener('click', () => showPanel(false));
+    sendBtn.addEventListener('click', handleSend);
+    input.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); handleSend(); } });
+
+    // Auto greet when first open
+    const observer = new MutationObserver(() => {
+      if (panel.style.display === 'flex' && body.children.length === 0) greet();
+    });
+    observer.observe(panel, { attributes: true, attributeFilter: ['style'] });
+
+    // If there was history but panel closed, still allow greet on open if empty
+    if (hist.length === 0) { /* greet on first open via observer */ }
+  })();
+</script>
+<!-- ===== /Chatbot Floating Widget ===== -->
+
+<body>
+
+  <!-- =================== Navbar =================== -->
+  <div id="header-placeholder"></div>
+
+  <!-- =================== Hero =================== -->
+  <section class="hero">
+    <div class="container hero-content">
+      <h1>Về Learnify</h1>
+      <p>
+        Trao quyền cho hàng triệu người học trên toàn thế giới với giáo dục trực tuyến chất lượng cao và dễ tiếp cận.
+      </p>
+    </div>
+  </section>
+
+  <!-- =================== Câu chuyện của chúng tôi =================== -->
+  <section class="story container">
+    <div class="story-text">
+      <h2>Câu chuyện của chúng tôi</h2>
+      <p>
+        Thành lập vào năm 2020, Learnify được xây dựng dựa trên một niềm tin đơn giản: giáo dục phải
+        hấp dẫn, dễ tiếp cận và thực sự thiết thực. Ngay từ đầu, chúng tôi đã đặt mục tiêu
+        kết nối các giảng viên tâm huyết với người học ở mọi nơi.
+      </p>
+      <p>
+        Ngày nay, Learnify cung cấp các khóa học về công nghệ, thiết kế, kinh doanh và nhiều hơn nữa —
+        giúp học viên nâng cao kỹ năng, chuyển đổi nghề nghiệp và mở ra những cơ hội mới.
+      </p>
+    </div>
+
+    <div class="story-image">
+      <img src="/HINH_ANH/E_learning.jpg" alt="Học viên học tập cùng Learnify" />
+    </div>
+  </section>
+
+  <!-- =================== Sứ mệnh & Tầm nhìn =================== -->
+  <section class="mission container">
+    <h2>Sứ mệnh & Tầm nhìn</h2>
+
+    <div class="mission-cards">
+      <div class="card">
+        <h3>Sứ mệnh</h3>
+        <p>
+          Làm cho giáo dục chất lượng trở nên dễ tiếp cận với mọi người, ở mọi nơi — thông qua
+          các khóa học do chuyên gia dẫn dắt, giá cả phải chăng, linh hoạt và hướng đến kết quả.
+        </p>
+      </div>
+
+      <div class="card">
+        <h3>Tầm nhìn</h3>
+        <p>
+          Trở thành nền tảng học trực tuyến đáng tin cậy nhất thế giới, thay đổi
+          cuộc sống và sự nghiệp thông qua trải nghiệm học tập theo hướng thành thạo.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- =================== Thống kê Impact =================== -->
+  <section class="stats container">
+    <div class="stat">
+      <h2>2M+</h2>
+      <p>Học viên hoạt động</p>
+    </div>
+    <div class="stat">
+      <h2>500+</h2>
+      <p>Giảng viên chuyên gia</p>
+    </div>
+    <div class="stat">
+      <h2>1,200+</h2>
+      <p>Khóa học có sẵn</p>
+    </div>
+  </section>
+
+  <!-- =================== Đội ngũ =================== -->
+  <section class="team container">
+    <h2>Gặp gỡ đội ngũ của chúng tôi</h2>
+
+    <div class="team-members">
+      <div class="member">
+        <img src="https://randomuser.me/api/portraits/men/32.jpg" alt="Nguyễn Văn Minh" />
+        <h3>Nguyễn Văn Minh</h3>
+        <p>CEO & Đồng sáng lập</p>
+      </div>
+
+      <div class="member">
+        <img src="https://randomuser.me/api/portraits/women/44.jpg" alt="Trần Thị Lan" />
+        <h3>Trần Thị Lan</h3>
+        <p>Giám đốc Học tập</p>
+      </div>
+
+      <div class="member">
+        <img src="https://randomuser.me/api/portraits/men/55.jpg" alt="Lê Hoàng Anh" />
+        <h3>Lê Hoàng Anh</h3>
+        <p>Trưởng phòng Sản phẩm</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- =================== Học viên nói gì =================== -->
+  <section class="testimonials" style="background: #f9fafb; padding: 80px 0;">
+    <div class="container">
+      <h2 style="text-align: center; margin-bottom: 50px; font-size: 2.5rem; color: #1f2937;">Cảm nhận học viên</h2>
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 30px;">
+        <!-- Card 1 -->
+        <div
+          style="background: white; padding: 30px; border-radius: 16px; box-shadow: 0 4px 6px rgba(0,0,0,0.05); transition: transform 0.3s;"
+          onmouseover="this.style.transform='translateY(-5px)'" onmouseout="this.style.transform='translateY(0)'">
+          <div style="color: #ebb305; font-size: 1.2rem; margin-bottom: 15px;">★★★★★</div>
+          <p style="color: #4b5563; line-height: 1.6; margin-bottom: 20px; font-style: italic;">"Khóa học Web Dev tại
+            Learnify thực sự thay đổi sự nghiệp của tôi. Từ mất gốc đến khi có việc làm chỉ trong 6 tháng."</p>
+          <div style="display: flex; align-items: center; gap: 15px;">
+            <div
+              style="width: 50px; height: 50px; border-radius: 50%; background: #e0e7ff; color: #4338ca; display: grid; place-items: center; font-weight: 700;">
+              PM</div>
+            <div>
+              <h4 style="font-weight: 700; color: #1f2937; margin-bottom: 2px;">Phạm Minh Anh</h4>
+              <span style="font-size: 0.9rem; color: #6b7280;">Frontend Developer</span>
+            </div>
+          </div>
+        </div>
+        <!-- Card 2 -->
+        <div
+          style="background: white; padding: 30px; border-radius: 16px; box-shadow: 0 4px 6px rgba(0,0,0,0.05); transition: transform 0.3s;"
+          onmouseover="this.style.transform='translateY(-5px)'" onmouseout="this.style.transform='translateY(0)'">
+          <div style="color: #ebb305; font-size: 1.2rem; margin-bottom: 15px;">★★★★★</div>
+          <p style="color: #4b5563; line-height: 1.6; margin-bottom: 20px; font-style: italic;">"Nội dung cực kỳ chất
+            lượng và thực tế. Giảng viên hỗ trợ rất nhiệt tình. Rất đáng tiền!"</p>
+          <div style="display: flex; align-items: center; gap: 15px;">
+            <div
+              style="width: 50px; height: 50px; border-radius: 50%; background: #dcfce7; color: #15803d; display: grid; place-items: center; font-weight: 700;">
+              TQ</div>
+            <div>
+              <h4 style="font-weight: 700; color: #1f2937; margin-bottom: 2px;">Trần Quốc Bảo</h4>
+              <span style="font-size: 0.9rem; color: #6b7280;">UX Designer</span>
+            </div>
+          </div>
+        </div>
+        <!-- Card 3 -->
+        <div
+          style="background: white; padding: 30px; border-radius: 16px; box-shadow: 0 4px 6px rgba(0,0,0,0.05); transition: transform 0.3s;"
+          onmouseover="this.style.transform='translateY(-5px)'" onmouseout="this.style.transform='translateY(0)'">
+          <div style="color: #ebb305; font-size: 1.2rem; margin-bottom: 15px;">★★★★★</div>
+          <p style="color: #4b5563; line-height: 1.6; margin-bottom: 20px; font-style: italic;">"Hệ thống học tập trực
+            quan, dễ theo dõi tiến độ. Tôi đã học được rất nhiều kỹ năng mới."</p>
+          <div style="display: flex; align-items: center; gap: 15px;">
+            <div
+              style="width: 50px; height: 50px; border-radius: 50%; background: #fae8ff; color: #86198f; display: grid; place-items: center; font-weight: 700;">
+              LH</div>
+            <div>
+              <h4 style="font-weight: 700; color: #1f2937; margin-bottom: 2px;">Lê Thu Hà</h4>
+              <span style="font-size: 0.9rem; color: #6b7280;">Marketing Specialist</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =================== Giá trị cốt lõi =================== -->
+  <section class="values container" style="padding: 60px 0;">
+    <h2 style="text-align: center; margin-bottom: 50px; font-size: 2.5rem; color: #1f2937;">Giá trị cốt lõi</h2>
+
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 30px;">
+      <div class="value-card"
+        style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); padding: 40px 30px; border-radius: 20px; color: white; text-align: center; box-shadow: 0 10px 30px rgba(102, 126, 234, 0.3); transition: transform 0.3s; cursor: pointer;">
+        <div style="font-size: 3rem; margin-bottom: 15px;">🎯</div>
+        <h3 style="margin-bottom: 15px; font-size: 1.5rem;">Chất lượng</h3>
+        <p style="opacity: 0.95; line-height: 1.6;">Cam kết cung cấp nội dung học tập chất lượng cao từ các chuyên gia
+          hàng đầu.</p>
+      </div>
+
+      <div class="value-card"
+        style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%); padding: 40px 30px; border-radius: 20px; color: white; text-align: center; box-shadow: 0 10px 30px rgba(240, 147, 251, 0.3); transition: transform 0.3s; cursor: pointer;">
+        <div style="font-size: 3rem; margin-bottom: 15px;">💡</div>
+        <h3 style="margin-bottom: 15px; font-size: 1.5rem;">Sáng tạo</h3>
+        <p style="opacity: 0.95; line-height: 1.6;">Không ngừng đổi mới phương pháp giảng dạy để tạo trải nghiệm học tập
+          tốt nhất.</p>
+      </div>
+
+      <div class="value-card"
+        style="background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%); padding: 40px 30px; border-radius: 20px; color: white; text-align: center; box-shadow: 0 10px 30px rgba(79, 172, 254, 0.3); transition: transform 0.3s; cursor: pointer;">
+        <div style="font-size: 3rem; margin-bottom: 15px;">🤝</div>
+        <h3 style="margin-bottom: 15px; font-size: 1.5rem;">Cộng đồng</h3>
+        <p style="opacity: 0.95; line-height: 1.6;">Xây dựng cộng đồng học tập năng động, hỗ trợ lẫn nhau cùng phát
+          triển.</p>
+      </div>
+
+      <div class="value-card"
+        style="background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%); padding: 40px 30px; border-radius: 20px; color: white; text-align: center; box-shadow: 0 10px 30px rgba(67, 233, 123, 0.3); transition: transform 0.3s; cursor: pointer;">
+        <div style="font-size: 3rem; margin-bottom: 15px;">🚀</div>
+        <h3 style="margin-bottom: 15px; font-size: 1.5rem;">Tiến bộ</h3>
+        <p style="opacity: 0.95; line-height: 1.6;">Giúp mọi người không ngừng học hỏi và phát triển bản thân mỗi ngày.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- =================== Tại sao chọn Learnify =================== -->
+  <section style="background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%); padding: 80px 0;">
+    <div class="container">
+      <h2 style="text-align: center; margin-bottom: 50px; font-size: 2.5rem; color: #1f2937;">Tại sao chọn Learnify?
+      </h2>
+
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 40px;">
+        <div
+          style="background: white; padding: 30px; border-radius: 15px; box-shadow: 0 5px 20px rgba(0,0,0,0.08); transition: transform 0.3s; cursor: pointer;"
+          onmouseover="this.style.transform='translateY(-5px)'" onmouseout="this.style.transform='translateY(0)'">
+          <div
+            style="width: 60px; height: 60px; background: linear-gradient(135deg, #667eea, #764ba2); border-radius: 12px; display: flex; align-items: center; justify-content: center; margin-bottom: 20px;">
+            <span style="font-size: 1.8rem;">📚</span>
+          </div>
+          <h3 style="margin-bottom: 15px; color: #1f2937;">Kho khóa học phong phú</h3>
+          <p style="color: #6b7280; line-height: 1.6;">Hơn 1,200 khóa học đa dạng từ công nghệ, thiết kế đến kinh doanh
+            và kỹ năng mềm.</p>
+        </div>
+
+        <div
+          style="background: white; padding: 30px; border-radius: 15px; box-shadow: 0 5px 20px rgba(0,0,0,0.08); transition: transform 0.3s; cursor: pointer;"
+          onmouseover="this.style.transform='translateY(-5px)'" onmouseout="this.style.transform='translateY(0)'">
+          <div
+            style="width: 60px; height: 60px; background: linear-gradient(135deg, #f093fb, #f5576c); border-radius: 12px; display: flex; align-items: center; justify-content: center; margin-bottom: 20px;">
+            <span style="font-size: 1.8rem;">👨‍🏫</span>
+          </div>
+          <h3 style="margin-bottom: 15px; color: #1f2937;">Giảng viên chất lượng</h3>
+          <p style="color: #6b7280; line-height: 1.6;">Được dạy bởi các chuyên gia có kinh nghiệm thực tế tại các công
+            ty hàng đầu.</p>
+        </div>
+
+        <div
+          style="background: white; padding: 30px; border-radius: 15px; box-shadow: 0 5px 20px rgba(0,0,0,0.08); transition: transform 0.3s; cursor: pointer;"
+          onmouseover="this.style.transform='translateY(-5px)'" onmouseout="this.style.transform='translateY(0)'">
+          <div
+            style="width: 60px; height: 60px; background: linear-gradient(135deg, #4facfe, #00f2fe); border-radius: 12px; display: flex; align-items: center; justify-content: center; margin-bottom: 20px;">
+            <span style="font-size: 1.8rem;">⏰</span>
+          </div>
+          <h3 style="margin-bottom: 15px; color: #1f2937;">Học mọi lúc, mọi nơi</h3>
+          <p style="color: #6b7280; line-height: 1.6;">Truy cập không giới hạn trên mọi thiết bị, học theo tốc độ riêng
+            của bạn.</p>
+        </div>
+
+        <div
+          style="background: white; padding: 30px; border-radius: 15px; box-shadow: 0 5px 20px rgba(0,0,0,0.08); transition: transform 0.3s; cursor: pointer;"
+          onmouseover="this.style.transform='translateY(-5px)'" onmouseout="this.style.transform='translateY(0)'">
+          <div
+            style="width: 60px; height: 60px; background: linear-gradient(135deg, #43e97b, #38f9d7); border-radius: 12px; display: flex; align-items: center; justify-content: center; margin-bottom: 20px;">
+            <span style="font-size: 1.8rem;">🎓</span>
+          </div>
+          <h3 style="margin-bottom: 15px; color: #1f2937;">Chứng chỉ được công nhận</h3>
+          <p style="color: #6b7280; line-height: 1.6;">Nhận chứng chỉ hoàn thành có giá trị để nâng cao hồ sơ nghề
+            nghiệp.</p>
+        </div>
+
+        <div
+          style="background: white; padding: 30px; border-radius: 15px; box-shadow: 0 5px 20px rgba(0,0,0,0.08); transition: transform 0.3s; cursor: pointer;"
+          onmouseover="this.style.transform='translateY(-5px)'" onmouseout="this.style.transform='translateY(0)'">
+          <div
+            style="width: 60px; height: 60px; background: linear-gradient(135deg, #fa709a, #fee140); border-radius: 12px; display: flex; align-items: center; justify-content: center; margin-bottom: 20px;">
+            <span style="font-size: 1.8rem;">💬</span>
+          </div>
+          <h3 style="margin-bottom: 15px; color: #1f2937;">Hỗ trợ 24/7</h3>
+          <p style="color: #6b7280; line-height: 1.6;">Đội ngũ hỗ trợ luôn sẵn sàng giải đáp mọi thắc mắc của bạn.</p>
+        </div>
+
+        <div
+          style="background: white; padding: 30px; border-radius: 15px; box-shadow: 0 5px 20px rgba(0,0,0,0.08); transition: transform 0.3s; cursor: pointer;"
+          onmouseover="this.style.transform='translateY(-5px)'" onmouseout="this.style.transform='translateY(0)'">
+          <div
+            style="width: 60px; height: 60px; background: linear-gradient(135deg, #30cfd0, #330867); border-radius: 12px; display: flex; align-items: center; justify-content: center; margin-bottom: 20px;">
+            <span style="font-size: 1.8rem;">💰</span>
+          </div>
+          <h3 style="margin-bottom: 15px; color: #1f2937;">Giá cả hợp lý</h3>
+          <p style="color: #6b7280; line-height: 1.6;">Nhiều khóa học miễn phí và các gói đăng ký phù hợp với mọi ngân
+            sách.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =================== Đối tác tin cậy =================== -->
+  <section class="partners container" style="padding: 60px 0; text-align: center; border-bottom: 1px solid #f3f4f6;">
+    <p
+      style="color: #9ca3af; font-size: 1rem; margin-bottom: 40px; font-weight: 600; text-transform: uppercase; letter-spacing: 1px;">
+      Được tin tưởng bởi các doanh nghiệp hàng đầu</p>
+    <div style="display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 50px; opacity: 0.5;">
+      <!-- Logo Text Placeholders -->
+      <span style="font-size: 1.8rem; font-weight: 800; font-family: sans-serif; color: #374151;">Google</span>
+      <span style="font-size: 1.8rem; font-weight: 800; font-family: sans-serif; color: #374151;">Microsoft</span>
+      <span style="font-size: 1.8rem; font-weight: 800; font-family: sans-serif; color: #374151;">Amazon</span>
+      <span style="font-size: 1.8rem; font-weight: 800; font-family: sans-serif; color: #374151;">Spotify</span>
+      <span style="font-size: 1.8rem; font-weight: 800; font-family: sans-serif; color: #374151;">Airbnb</span>
+    </div>
+  </section>
+
+  <!-- =================== Thành tựu nổi bật =================== -->
+  <section class="achievements container" style="padding: 80px 0;">
+    <h2 style="text-align: center; margin-bottom: 50px; font-size: 2.5rem; color: #1f2937;">Thành tựu nổi bật</h2>
+
+    <div
+      style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 30px; text-align: center;">
+      <div style="padding: 30px; background: linear-gradient(135deg, #667eea20, #764ba220); border-radius: 15px;">
+        <div
+          style="font-size: 3.5rem; font-weight: 800; background: linear-gradient(135deg, #667eea, #764ba2); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; margin-bottom: 10px;">
+          98%</div>
+        <p style="color: #6b7280; font-size: 1.1rem;">Tỷ lệ hài lòng</p>
+      </div>
+
+      <div style="padding: 30px; background: linear-gradient(135deg, #f093fb20, #f5576c20); border-radius: 15px;">
+        <div
+          style="font-size: 3.5rem; font-weight: 800; background: linear-gradient(135deg, #f093fb, #f5576c); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; margin-bottom: 10px;">
+          150+</div>
+        <p style="color: #6b7280; font-size: 1.1rem;">Quốc gia</p>
+      </div>
+
+      <div style="padding: 30px; background: linear-gradient(135deg, #4facfe20, #00f2fe20); border-radius: 15px;">
+        <div
+          style="font-size: 3.5rem; font-weight: 800; background: linear-gradient(135deg, #4facfe, #00f2fe); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; margin-bottom: 10px;">
+          50M+</div>
+        <p style="color: #6b7280; font-size: 1.1rem;">Giờ học</p>
+      </div>
+
+      <div style="padding: 30px; background: linear-gradient(135deg, #43e97b20, #38f9d720); border-radius: 15px;">
+        <div
+          style="font-size: 3.5rem; font-weight: 800; background: linear-gradient(135deg, #43e97b, #38f9d7); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; margin-bottom: 10px;">
+          4.8/5</div>
+        <p style="color: #6b7280; font-size: 1.1rem;">Đánh giá TB</p>
+      </div>
+    </div>
+  </section>
+
+  <style>
+    .value-card:hover {
+      transform: translateY(-10px);
+    }
+  </style>
+
+  <!-- =================== CTA =================== -->
+  <section class="cta"
+    style="background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%); padding: 80px 0; text-align: center; color: white; margin-top: 60px;">
+    <div class="container">
+      <h2 style="font-size: 2.5rem; font-weight: 800; margin-bottom: 20px;">Sẵn sàng bắt đầu hành trình của bạn?</h2>
+      <p
+        style="font-size: 1.2rem; opacity: 0.9; margin-bottom: 40px; max-width: 600px; margin-left: auto; margin-right: auto;">
+        Tham gia cùng hơn 2 triệu người học và bắt đầu thay đổi cuộc sống của bạn ngay hôm nay.
+      </p>
+      <div style="display: flex; gap: 20px; justify-content: center; flex-wrap: wrap;">
+        <a href="signup.html"
+          style="background: white; color: #2575fc; padding: 15px 40px; border-radius: 50px; font-weight: 700; text-decoration: none; transition: transform 0.2s; box-shadow: 0 4px 15px rgba(0,0,0,0.2);"
+          onmouseover="this.style.transform='scale(1.05)'" onmouseout="this.style.transform='scale(1)'">Đăng ký miễn
+          phí</a>
+        <a href="courses.html"
+          style="background: rgba(255,255,255,0.2); color: white; padding: 15px 40px; border-radius: 50px; font-weight: 700; text-decoration: none; backdrop-filter: blur(10px); border: 1px solid rgba(255,255,255,0.4); transition: background 0.2s;"
+          onmouseover="this.style.background='rgba(255,255,255,0.3)'"
+          onmouseout="this.style.background='rgba(255,255,255,0.2)'">Khám phá khóa học</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- =================== Footer =================== -->
+  <div id="footer-placeholder"></div>
+
+  <script src="js/components.js"></script>
+  <script src="js/auth.js"></script>
+</body>
+
+</html>

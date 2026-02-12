@@ -1,0 +1,641 @@
+/* ==== BASE & VARIABLES (đồng nhất toàn site) ==== */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+
+:root {
+  --brand-1: #6a11cb;
+  --brand-2: #2575fc;
+  --ink: #0f172a;
+  --muted: #6b7280;
+  --line: #e5e7eb;
+  --bg: #f7f8fb;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: Inter, system-ui, sans-serif;
+  color: var(--ink);
+  background: var(--bg);
+  line-height: 1.6;
+}
+
+.container {
+  width: 90%;
+  max-width: 1200px;
+  margin: auto;
+}
+
+/* ===================== */
+/*       NAVBAR STYLE    */
+/* ===================== */
+
+/* :root {
+  --brand: #3b82f6;
+  --brand-deep: #2563eb;
+  --ink: #0f172a;
+  --line: #e5e7eb;
+} */
+
+/* Navbar chính */
+/* ==== NAVBAR (đồng nhất) ==== */
+.navbar {
+  background: #fff;
+  padding: .8rem 0;
+  border-bottom: 1px solid var(--line);
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+
+.nav-content {
+  display: flex;
+  align-items: center;
+  /* căn giữa theo trục dọc */
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+/* Logo */
+.logo a {
+  display: flex;
+  align-items: center;
+  text-decoration: none;
+  color: inherit;
+}
+
+.logo-icon {
+  width: 38px;
+  height: 38px;
+  object-fit: contain;
+  border-radius: 10px;
+  margin-right: 10px;
+}
+
+.logo-text {
+  font-size: 1.125rem;
+  /* = 18px */
+  font-weight: 800;
+  color: var(--ink);
+  letter-spacing: .3px;
+}
+
+/* Menu */
+nav ul,
+.nav-menu {
+  list-style: none;
+  display: flex;
+  gap: 1.5rem;
+  margin: 0;
+  padding: 0;
+  align-items: center;
+  height: 38px;
+}
+
+.nav-menu li {
+  display: flex;
+  align-items: center;
+  height: 100%;
+}
+
+nav a,
+.nav-menu a {
+  text-decoration: none;
+  color: #111827;
+  font-weight: 600;
+  transition: color .2s;
+  white-space: nowrap;
+  display: flex;
+  align-items: center;
+  height: 38px;
+}
+
+nav a:hover,
+nav a.active,
+.nav-menu a:hover,
+.nav-menu a.active {
+  color: var(--brand-2);
+}
+
+/* Student Menu Link - "Khóa học của tôi" button */
+.student-menu-link {
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 0 14px;
+  height: 38px;
+  background: linear-gradient(135deg, var(--brand-1), var(--brand-2));
+  color: #fff !important;
+  border-radius: 8px;
+  font-weight: 600;
+  font-size: 0.9rem;
+  transition: all 0.2s;
+  text-decoration: none;
+}
+
+.student-menu-link:hover {
+  opacity: 0.9;
+  transform: translateY(-1px);
+  color: #fff !important;
+}
+
+/* Nav actions alignment */
+.nav-actions {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-left: auto;
+  flex-shrink: 0;
+  height: 38px;
+}
+
+/* User widget alignment */
+#userWidget {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+  height: 38px;
+}
+
+.user-name-link {
+  max-width: 200px;
+  display: inline-flex;
+  align-items: center;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  height: 38px;
+}
+
+/* Actions: search + sign in */
+.actions {
+  display: flex;
+  align-items: center;
+  /* giữ cùng baseline với nút */
+  gap: 1rem;
+}
+
+.actions input {
+  padding: .5rem .8rem;
+  /* 8px 12px */
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  font-size: .95rem;
+  line-height: 1;
+  /* tránh cao thấp lệch */
+  outline: none;
+  transition: all .2s;
+}
+
+.actions input:focus {
+  border-color: var(--brand-2);
+  box-shadow: 0 0 0 3px rgba(37, 117, 252, .15);
+}
+
+.btn-signin {
+  display: inline-block;
+  padding: .5rem 1rem;
+  background: #111827;
+  color: #fff;
+  border-radius: 10px;
+  text-decoration: none;
+  font-weight: 700;
+  line-height: 1;
+  /* bằng input */
+  transition: background .2s, filter .2s, transform .02s;
+}
+
+.btn-signin:hover {
+  background: #0b1220;
+}
+
+.btn-signin:active {
+  transform: translateY(1px);
+}
+
+/* Responsive */
+@media (max-width:900px) {
+  nav ul {
+    gap: 1rem;
+  }
+
+  .actions input {
+    width: 160px;
+  }
+}
+
+@media (max-width:720px) {
+  .nav-content {
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  nav {
+    order: 3;
+    width: 100%;
+  }
+
+  nav ul {
+    justify-content: center;
+  }
+
+  .actions input {
+    display: none;
+  }
+
+  /* ẩn search trên màn nhỏ */
+}
+
+/* ===== Search có icon ===== */
+.search {
+  position: relative;
+}
+
+.search input {
+  padding: 0.5rem 0.8rem;
+  padding-left: 38px;
+  /* chừa khoảng icon */
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  font-size: .95rem;
+  background: #fff;
+  outline: none;
+  transition: border-color .2s, box-shadow .2s;
+}
+
+.search input:focus {
+  border-color: var(--brand-2);
+  box-shadow: 0 0 0 3px rgba(37, 117, 252, .12);
+}
+
+.search-icon {
+  position: absolute;
+  left: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 18px;
+  height: 18px;
+  opacity: 0.6;
+  pointer-events: none;
+}
+
+/* Flaticon icon in search */
+.search .fi {
+  position: absolute;
+  left: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 14px;
+  color: #6b7280;
+  pointer-events: none;
+}
+
+/* ===== Icon nút (heart + cart) ===== */
+.icon-btn {
+  width: 38px;
+  height: 38px;
+  display: grid;
+  place-items: center;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  cursor: pointer;
+  transition: background .2s, border-color .2s;
+  text-decoration: none;
+  color: #374151;
+}
+
+.icon-btn img {
+  width: 18px;
+  height: 18px;
+  opacity: 0.9;
+}
+
+.icon-btn .fi {
+  font-size: 16px;
+}
+
+.icon-btn:hover {
+  background: #f9fafb;
+  border-color: #dfe5f2;
+}
+
+.icon-btn {
+  position: relative;
+}
+
+.badge {
+  position: absolute;
+  top: -8px;
+  right: -8px;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: 10px;
+  background: linear-gradient(135deg, var(--brand-1), var(--brand-2));
+  color: #fff;
+  font-size: 12px;
+  font-weight: 700;
+  display: grid;
+  place-items: center;
+  box-shadow: 0 6px 16px rgba(37, 117, 252, .35);
+}
+
+
+
+
+/* Hero Section */
+.hero {
+  background: linear-gradient(90deg, #6d28d9, #2563eb);
+  color: #fff;
+  padding: 4rem 0;
+}
+
+.hero-content {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2rem;
+}
+
+.hero-text h1 {
+  font-size: 2.5rem;
+  margin-bottom: 1rem;
+}
+
+.highlight {
+  color: #facc15;
+}
+
+.hero-text p {
+  margin-bottom: 1.5rem;
+}
+
+.hero-buttons button {
+  margin-right: 1rem;
+}
+
+.btn-yellow {
+  background: #facc15;
+  border: none;
+  padding: 0.7rem 1.5rem;
+  border-radius: 6px;
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.btn-outline {
+  background: transparent;
+  border: 2px solid #fff;
+  padding: 0.7rem 1.5rem;
+  border-radius: 6px;
+  color: #fff;
+  cursor: pointer;
+}
+
+.hero-stats {
+  margin-top: 1.5rem;
+  display: flex;
+  gap: 1.5rem;
+  font-weight: 500;
+}
+
+.hero-image img {
+  max-width: 420px;
+  /* thu nhỏ ảnh */
+  border-radius: 16px;
+  /* bo góc */
+  flex-shrink: 0;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, .2);
+}
+
+/* Categories */
+.categories {
+  padding: 3rem 0;
+  text-align: center;
+}
+
+.category-grid {
+  margin-top: 2rem;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 1.5rem;
+}
+
+.category-box {
+  background: #f9fafb;
+  padding: 2rem;
+  border-radius: 8px;
+  font-weight: 600;
+}
+
+.category-box p {
+  margin-top: 0.5rem;
+  color: #666;
+}
+
+/* Featured Courses */
+.featured {
+  padding: 3rem 0;
+}
+
+.section-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 2rem;
+}
+
+.course-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1.5rem;
+}
+
+.course-card {
+  background: #fff;
+  border-radius: 8px;
+  overflow: hidden;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+  padding-bottom: 1rem;
+  cursor: pointer;
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.course-card:hover {
+  transform: translateY(-8px);
+  box-shadow: 0 12px 24px rgba(0, 0, 0, 0.15);
+}
+
+.course-card img {
+  width: 100%;
+  display: block;
+  transition: transform 0.3s ease;
+}
+
+.course-card:hover img {
+  transform: scale(1.05);
+}
+
+.course-card h3 {
+  margin: 1rem;
+  font-size: 1.2rem;
+  transition: color 0.2s ease;
+}
+
+.course-card:hover h3 {
+  color: #2563eb;
+}
+
+.course-card p {
+  margin: 0 1rem 1rem;
+  color: #666;
+}
+
+.course-card span {
+  margin: 0 1rem;
+  font-weight: 700;
+  color: #2563eb;
+}
+
+/* Card body layout and join button */
+.course-body {
+  padding: 0.75rem 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  min-height: 120px;
+}
+
+.course-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-top: auto;
+}
+
+.course-price {
+  font-weight: 700;
+  color: var(--brand-2);
+}
+
+.btn-join {
+  background: var(--brand-2);
+  color: #fff;
+  border: none;
+  padding: 0.45rem 0.9rem;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: 700;
+  font-size: 0.95rem;
+  transition: transform .08s ease, box-shadow .12s ease, background .12s ease;
+}
+
+.btn-join:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px rgba(37, 117, 252, 0.16);
+  background: linear-gradient(90deg, var(--brand-1), var(--brand-2));
+}
+
+.btn-join:active {
+  transform: translateY(0);
+}
+
+/* Stats */
+.stats {
+  background: #2563eb;
+  color: #fff;
+  padding: 2rem 0;
+}
+
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  text-align: center;
+}
+
+.stats-grid h3 {
+  font-size: 2rem;
+}
+
+/* Testimonials */
+.testimonials {
+  padding: 3rem 0;
+  text-align: center;
+}
+
+.testimonial-grid {
+  margin-top: 2rem;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1.5rem;
+}
+
+.testimonial-card {
+  background: #fff;
+  padding: 1.5rem;
+  border-radius: 8px;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+}
+
+/* CTA */
+.cta {
+  background: linear-gradient(90deg, #6d28d9, #2563eb);
+  color: #fff;
+  text-align: center;
+  padding: 3rem 0;
+}
+
+.cta-buttons {
+  margin-top: 1rem;
+}
+
+.cta-buttons button {
+  margin: 0 0.5rem;
+}
+
+/* Footer */
+.footer {
+  background: #111827;
+  color: #9ca3af;
+  padding: 3rem 0 1rem;
+}
+
+.footer-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 2rem;
+  margin-bottom: 2rem;
+}
+
+.footer h3,
+.footer h4 {
+  color: #fff;
+  margin-bottom: 1rem;
+}
+
+.footer a {
+  color: #9ca3af;
+  text-decoration: none;
+}
+
+.footer a:hover {
+  color: #fff;
+}
+
+.footer ul {
+  list-style: none;
+  line-height: 2;
+}
+
+.footer .copyright {
+  text-align: center;
+  margin-top: 1rem;
+  font-size: 0.9rem;
+  color: #6b7280;
+}

@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Thanh toán | Học Online</title>
+
+  <!-- Font & Icons -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <!-- Flaticon UIcons (Regular Rounded) -->
+  <link rel="stylesheet" href="https://cdn-uicons.flaticon.com/uicons-regular-rounded/css/uicons-regular-rounded.css">
+
+  <!-- Site CSS -->
+  <link rel="stylesheet" href="css/shop.css">
+  <style>
+    .form-field.invalid input,
+    .form-field.invalid textarea {
+      border-color: #ef4444 !important;
+      outline: 3px solid rgba(239, 68, 68, 0.1) !important;
+    }
+
+    .error-msg {
+      color: #ef4444;
+      font-size: 12px;
+      margin-top: 4px;
+      display: none;
+      font-weight: 600;
+    }
+
+    .form-field.invalid .error-msg {
+      display: block;
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- Header / Navbar -->
+  <div id="header-placeholder"></div>
+
+  <!-- Progress Steps -->
+  <section class="progress container">
+    <div class="step done">
+      <span class="dot">1</span><span>Giỏ hàng</span>
+    </div>
+    <div class="sep"></div>
+    <div class="step active">
+      <span class="dot">2</span><span>Thông tin & Thanh toán</span>
+    </div>
+    <div class="sep"></div>
+    <div class="step">
+      <span class="dot">3</span><span>Hoàn tất</span>
+    </div>
+  </section>
+
+  <!-- Main -->
+  <main class="container checkout-grid">
+    <!-- Left: Customer & Payment -->
+    <section class="card">
+      <h2 class="card-title">Thông tin người mua</h2>
+      <form id="buyerForm" class="form-grid" autocomplete="on">
+        <div class="form-field">
+          <label for="fullname">Họ và tên (*)</label>
+          <input id="fullname" name="fullname" type="text" placeholder="Nguyễn Văn A" required>
+          <span class="error-msg">Vui lòng nhập thông tin</span>
+        </div>
+        <div class="form-field">
+          <label for="email">Email (*)</label>
+          <input id="email" name="email" type="email" placeholder="ban@vidu.com" required>
+          <span class="error-msg">Vui lòng nhập thông tin</span>
+        </div>
+        <div class="form-field">
+          <label for="phone">Số điện thoại (*)</label>
+          <input id="phone" name="phone" type="tel" placeholder="09xx xxx xxx" required>
+          <span class="error-msg">Vui lòng nhập thông tin</span>
+        </div>
+        <div class="form-field form-field--full">
+          <label for="address">Địa chỉ (*)</label>
+          <input id="address" name="address" type="text" placeholder="Số nhà, đường, phường/xã, quận/huyện, tỉnh/thành"
+            required>
+          <span class="error-msg">Vui lòng nhập thông tin</span>
+        </div>
+        <div class="form-field form-field--full">
+          <label for="note">Ghi chú cho đơn hàng (tuỳ chọn)</label>
+          <textarea id="note" name="note" rows="3" placeholder="Ví dụ: Xuất hoá đơn công ty..."></textarea>
+        </div>
+      </form>
+
+      <div class="divider"></div>
+
+      <h3 class="card-title">Phương thức thanh toán (*)</h3>
+      <div class="payments">
+        <!-- <label class="pay-option">
+          <input type="radio" name="payment" value="momo" checked>
+          <span class="icon"><img src="../HINH_ANH/momo.webp" alt="" /></span>
+          <span>MoMo</span>
+        </label> -->
+        <label class="pay-option">
+          <input type="radio" name="payment" value="bank">
+          <span class="icon"><i class="fi fi-rr-bank"></i></span>
+          <span>Chuyển khoản ngân hàng</span>
+        </label>
+      </div>
+
+      <div class="agree">
+        <label>
+          <input id="agree" type="checkbox" checked>
+          Tôi đồng ý với <a href="terms.html">Điều khoản dịch vụ</a> và <a href="privacy.html">Chính sách bảo mật</a>.
+        </label>
+      </div>
+
+      <button id="btnCheckout" class="btn-primary btn-lg" disabled>Thanh toán & kích hoạt khóa học</button>
+      <p id="checkoutMsg" class="help"></p>
+    </section>
+
+    <!-- Right: Order Summary -->
+    <aside class="card">
+      <h2 class="card-title">Đơn hàng của bạn</h2>
+
+      <!-- Single-course info (when ?id=) -->
+      <div id="singleCourse" class="order-list hidden"></div>
+
+      <!-- Cart list (from localStorage 'cart') -->
+      <div id="cartList" class="order-list"></div>
+
+      <div class="order-totals">
+        <div><span>Tạm tính</span><strong id="subTotal">0&nbsp;VND</strong></div>
+        <div><span>Khuyến mãi</span><strong id="discount">0&nbsp;VND</strong></div>
+        <div class="grand"><span>Thành tiền</span><strong id="grandTotal">0&nbsp;VND</strong></div>
+        <p class="vat-note">Giá đã bao gồm VAT nếu có.</p>
+      </div>
+
+      <div class="secure">
+        <i class="fi fi-rr-shield-check"></i> Thanh toán an toàn – Mã hoá SSL
+      </div>
+    </aside>
+  </main>
+
+  <div id="footer-placeholder"></div>
+
+  <!-- JS -->
+  <script>
+    // ====== Utils ======
+    const fmtVND = (n) => (n || 0).toLocaleString('vi-VN') + ' VND';
+    const $ = (sel) => document.querySelector(sel);
+    const el = (html) => {
+      const d = document.createElement('div');
+      d.innerHTML = html.trim();
+      return d.firstChild;
+    };
+
+    // ====== Responsive Nav (mobile) ======
+    document.addEventListener('DOMContentLoaded', () => {
+      const navMenu = document.querySelector('nav ul');
+      const navToggle = document.querySelector('[aria-label="Mở menu"]');
+      if (!navToggle) {
+        const toggleBtn = document.createElement('button');
+        toggleBtn.className = 'nav-toggle';
+        toggleBtn.setAttribute('aria-label', 'Mở menu');
+        toggleBtn.innerHTML = '<span></span><span></span><span></span>';
+        document.querySelector('.nav-content').appendChild(toggleBtn);
+        toggleBtn.addEventListener('click', () => navMenu.classList.toggle('open'));
+      } else {
+        navToggle.addEventListener('click', () => navMenu.classList.toggle('open'));
+      }
+    });
+
+    // ====== Header search submit on Enter ======
+    $('#headerSearch')?.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        const q = e.target.value.trim();
+        if (q) window.location.href = 'courses.html?q=' + encodeURIComponent(q);
+      }
+    });
+
+    // ====== Cart badge from localStorage ======
+    function loadCart() {
+      try {
+        return JSON.parse(localStorage.getItem('cart') || '[]');
+      } catch { return []; }
+    }
+    function saveCart(items) {
+      localStorage.setItem('cart', JSON.stringify(items));
+    }
+    function updateCartBadge() {
+      const items = loadCart();
+      const count = items.reduce((s, i) => s + (i.qty || 1), 0);
+      const badge = document.getElementById('cartCount');
+      if (badge) badge.textContent = count;
+    }
+    updateCartBadge();
+
+    // ====== Render Order (single via ?id= or full cart) ======
+    const params = new URLSearchParams(location.search);
+    const singleId = params.get('id'); // purchase single course
+    const singleCourseBox = document.getElementById('singleCourse');
+    const cartList = document.getElementById('cartList');
+
+    let items = loadCart();
+    // If ?id= provided and cart empty, build a single-item pseudo cart from URL (fallback)
+    if (singleId && items.length === 0) {
+      // You can replace these placeholders by fetching course detail via your API.
+      items = [{
+        id: Number(singleId),
+        title: 'Khoá học #' + singleId,
+        price: 1299000,
+        qty: 1,
+        thumb: 'https://picsum.photos/seed/course' + singleId + '/80/80'
+      }];
+    }
+
+    function renderOrder() {
+      const hasSingle = !!singleId;
+      let sub = 0;
+
+      cartList.innerHTML = '';
+      singleCourseBox.innerHTML = '';
+
+      items.forEach((it, idx) => {
+        const line = el(`
+          <div class="order-item">
+            <img src="${it.thumb || 'https://picsum.photos/seed/na/80/80'}" alt="">
+            <div class="meta">
+              <h4>${it.title || 'Khoá học'}</h4>
+              <div class="price">
+                <strong>${fmtVND(it.price)}</strong>
+              </div>
+              <div class="qty">
+                <button class="qty-btn" data-act="dec" data-i="${idx}" aria-label="Giảm">−</button>
+                <input type="number" min="1" value="${it.qty || 1}" data-i="${idx}" />
+                <button class="qty-btn" data-act="inc" data-i="${idx}" aria-label="Tăng">+</button>
+                <button class="remove" data-i="${idx}" aria-label="Xoá">
+                  <i class="fi fi-rr-trash"></i>
+                </button>
+              </div>
+            </div>
+          </div>
+        `);
+        sub += (it.price || 0) * (it.qty || 1);
+        (hasSingle ? singleCourseBox : cartList).appendChild(line);
+      });
+
+      // if single-id route, hide qty controls (always 1)
+      if (singleId) {
+        singleCourseBox.classList.remove('hidden');
+        cartList.classList.add('hidden');
+        singleCourseBox.querySelectorAll('.qty').forEach(q => q.remove());
+      } else {
+        singleCourseBox.classList.add('hidden');
+        cartList.classList.remove('hidden');
+      }
+
+      const discount = 0; // hook for coupon later
+      const grand = Math.max(0, sub - discount);
+
+      document.getElementById('subTotal').textContent = fmtVND(sub);
+      document.getElementById('discount').textContent = fmtVND(discount);
+      document.getElementById('grandTotal').textContent = fmtVND(grand);
+
+      // Enable checkout if agree and has items
+      updateCheckoutEnabled();
+
+      // Wire qty/remove
+      (hasSingle ? singleCourseBox : cartList).addEventListener('click', onListClick);
+      (hasSingle ? singleCourseBox : cartList).addEventListener('change', onListChange);
+    }
+
+    function onListClick(e) {
+      const btn = e.target.closest('button');
+      if (!btn) return;
+      const idx = Number(btn.dataset.i);
+      if (btn.classList.contains('remove')) {
+        items.splice(idx, 1);
+      } else if (btn.classList.contains('qty-btn')) {
+        const act = btn.dataset.act;
+        const qty = Math.max(1, (items[idx].qty || 1) + (act === 'inc' ? 1 : -1));
+        items[idx].qty = qty;
+      }
+      saveCart(items);
+      updateCartBadge();
+      renderOrder();
+    }
+    function onListChange(e) {
+      if (e.target.matches('input[type="number"][data-i]')) {
+        const idx = Number(e.target.dataset.i);
+        const qty = Math.max(1, Number(e.target.value || 1));
+        items[idx].qty = qty;
+        saveCart(items);
+        updateCartBadge();
+        renderOrder();
+      }
+    }
+
+    // ====== Buyer form and agree ======
+    const agree = document.getElementById('agree');
+    const btnCheckout = document.getElementById('btnCheckout');
+    const buyerForm = document.getElementById('buyerForm');
+    function hasItems() { return Array.isArray(items) && items.length > 0; }
+
+    function updateCheckoutEnabled() {
+      const isFormValid = buyerForm.checkValidity();
+      btnCheckout.disabled = !(agree.checked && hasItems() && isFormValid);
+
+      // Kiểm tra từng trường để hiển thị lỗi
+      const inputs = buyerForm.querySelectorAll('input[required], textarea[required]');
+      inputs.forEach(input => {
+        const field = input.closest('.form-field');
+        // Nếu trường bẩn (đã chạm qua) và không hợp lệ thì hiện đỏ
+        if (input.value.trim() === '' && input.dataset.dirty === 'true') {
+          field.classList.add('invalid');
+        } else {
+          field.classList.remove('invalid');
+        }
+      });
+    }
+
+    agree.addEventListener('change', updateCheckoutEnabled);
+    buyerForm.addEventListener('input', (e) => {
+      e.target.dataset.dirty = 'true';
+      updateCheckoutEnabled();
+    });
+
+    // Kiểm tra ngay cả khi mất focus (blur)
+    buyerForm.addEventListener('focusout', (e) => {
+      if (e.target.matches('input[required], textarea[required]')) {
+        e.target.dataset.dirty = 'true';
+        updateCheckoutEnabled();
+      }
+    });
+
+    // ====== Prefill user (if you store user in localStorage) ======
+    try {
+      const user = JSON.parse(localStorage.getItem('user') || 'null');
+      if (user) {
+        document.getElementById('fullname').value = user.full_name || '';
+        document.getElementById('email').value = user.email || '';
+      }
+    } catch { }
+
+
+    // Init
+    renderOrder();
+    document.getElementById('y').textContent = new Date().getFullYear();
+  </script>
+
+  <!-- =================== QR PAYMENT MODAL =================== -->
+  <div id="qrModal"
+    style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.7); z-index: 10000; align-items: center; justify-content: center;">
+    <div
+      style="background: white; border-radius: 20px; padding: 40px; max-width: 500px; width: 90%; text-align: center; position: relative; max-height: 90vh; overflow-y: auto;">
+      <button id="closeQrModal"
+        style="position: absolute; top: 15px; right: 15px; background: #f3f4f6; border: none; width: 35px; height: 35px; border-radius: 50%; cursor: pointer; font-size: 20px; color: #6b7280;">×</button>
+
+      <h2 style="margin-bottom: 10px; color: #1f2937;">💳 Quét mã QR để thanh toán</h2>
+      <p style="color: #6b7280; margin-bottom: 25px;">Sử dụng ứng dụng ngân hàng của bạn để quét mã QR</p>
+
+      <div style="background: #f9fafb; padding: 20px; border-radius: 12px; margin-bottom: 20px;">
+        <img id="qrImage" src="HINH_ANH/QR.png" alt="QR Code"
+          style="width: 280px; height: 280px; margin: 0 auto; display: block; border: 3px solid #e5e7eb; border-radius: 8px;">
+      </div>
+
+      <div id="bankInfo"
+        style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 20px; border-radius: 12px; margin-bottom: 20px;">
+        <p style="margin: 5px 0; font-size: 14px;"><strong>Ngân hàng:</strong> <span id="bankName">TP Bank</span></p>
+        <p style="margin: 5px 0; font-size: 14px;"><strong>Số tài khoản:</strong> <span
+            id="bankAccount">00003706816</span></p>
+        <p style="margin: 5px 0; font-size: 14px;"><strong>Chủ TK:</strong> <span id="bankOwner">PHAM THI HOANG
+            ANH</span></p>
+        <p style="margin: 5px 0; font-size: 16px; font-weight: 700;"><strong>Số tiền:</strong> <span id="qrAmount">0
+            VND</span></p>
+        <p style="margin: 5px 0; font-size: 13px;"><strong>Nội dung CK:</strong> <span id="qrContent"
+            style="background: rgba(255,255,255,0.2); padding: 2px 8px; border-radius: 4px; font-weight: bold;">LEARNIFY
+            ORDER</span>
+        </p>
+      </div>
+
+      <!-- Hướng dẫn đơn giản -->
+      <div
+        style="background: #dbeafe; border: 1px solid #3b82f6; border-radius: 8px; padding: 15px; margin-bottom: 20px; text-align: left;">
+        <p style="margin: 0; color: #1e40af; font-size: 14px;">
+          📱 <strong>Bước 1:</strong> Quét mã QR hoặc chuyển khoản thủ công với thông tin trên<br>
+          ✅ <strong>Bước 2:</strong> Sau khi chuyển khoản xong, nhấn nút "Xác nhận đã thanh toán" bên dưới
+        </p>
+      </div>
+
+      <button id="confirmOrderBtn"
+        style="background: linear-gradient(135deg, #10b981, #059669); color: white; border: none; padding: 18px 30px; border-radius: 12px; font-size: 17px; font-weight: 700; cursor: pointer; width: 100%; transition: all 0.2s; box-shadow: 0 4px 15px rgba(16, 185, 129, 0.3);">
+        ✅ Xác nhận đã thanh toán
+      </button>
+      <p style="margin-top: 12px; font-size: 13px; color: #6b7280;">
+        📧 Mã kích hoạt sẽ được gửi về email: <strong id="userEmailDisplay"></strong>
+      </p>
+    </div>
+  </div>
+
+  <script>
+    // =================== Payment QR Logic ===================
+    (function () {
+      const modal = document.getElementById('qrModal');
+      const btnCheckout = document.getElementById('btnCheckout');
+      const closeBtn = document.getElementById('closeQrModal');
+      const confirmOrderBtn = document.getElementById('confirmOrderBtn');
+      const agreeCheckbox = document.getElementById('agree');
+
+      let currentOrderCode = ''; // Mã đơn hàng hiện tại
+
+      // Enable/disable checkout button based on agreement checkbox
+      agreeCheckbox?.addEventListener('change', (e) => {
+        btnCheckout.disabled = !e.target.checked;
+      });
+
+      // Show QR modal when click "Thanh toán"
+      btnCheckout?.addEventListener('click', async () => {
+        const cart = loadCart();
+        if (cart.length === 0) {
+          alert('Giỏ hàng trống!');
+          return;
+        }
+
+        const user = JSON.parse(localStorage.getItem('user') || '{}');
+        const userId = user.id || user.sub || localStorage.getItem('user_id');
+
+        if (!userId) {
+          alert('Vui lòng đăng nhập để tiếp tục!');
+          window.location.href = 'signin.html';
+          return;
+        }
+
+        // Hiển thị email của user
+        const userEmail = user.email || 'email của bạn';
+        document.getElementById('userEmailDisplay').textContent = userEmail;
+
+        // Calculate total
+        const total = cart.reduce((sum, item) => sum + (item.price || 0), 0);
+
+        // Tạo mã đơn hàng duy nhất
+        currentOrderCode = `LRN${Date.now()}`;
+
+        // Update QR info
+        const totalText = document.getElementById('grandTotal').textContent;
+        document.getElementById('qrAmount').textContent = totalText;
+        document.getElementById('qrContent').textContent = currentOrderCode;
+
+        // Set QR image using static file (requested by user)
+        document.getElementById('qrImage').src = 'HINH_ANH/QR.png';
+
+        // Show modal
+        modal.style.display = 'flex';
+      });
+
+      // Close modal
+      closeBtn?.addEventListener('click', () => {
+        modal.style.display = 'none';
+      });
+
+      // Xác nhận đã thanh toán -> Tạo enrollment + Gửi mã kích hoạt
+      confirmOrderBtn?.addEventListener('click', async () => {
+        const user = JSON.parse(localStorage.getItem('user') || '{}');
+        const token = localStorage.getItem('token');
+        const userId = user.id || user.sub || localStorage.getItem('user_id');
+
+        if (!userId) {
+          alert('Vui lòng đăng nhập để tiếp tục!');
+          window.location.href = 'signin.html';
+          return;
+        }
+
+        const cart = loadCart();
+        if (cart.length === 0) {
+          alert('Giỏ hàng trống!');
+          return;
+        }
+
+        confirmOrderBtn.disabled = true;
+        confirmOrderBtn.textContent = '⏳ Đang xử lý...';
+
+        try {
+          // Tính tổng tiền
+          const totalAmount = cart.reduce((sum, item) => sum + (item.price || 0), 0);
+
+          // Gọi API tự động tạo enrollment + gửi mã kích hoạt qua email
+          const res = await fetch('/api/enrollments/purchase-and-send-code', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'Authorization': token ? `Bearer ${token}` : ''
+            },
+            body: JSON.stringify({
+              user_id: parseInt(userId),
+              courses: cart.map(c => ({ id: c.id, title: c.title, price: c.price })),
+              order_code: currentOrderCode,
+              total_amount: totalAmount
+            })
+          });
+
+          const result = await res.json();
+
+          if (!res.ok) {
+            throw new Error(result.message || 'Lỗi khi xử lý thanh toán');
+          }
+
+          // Clear cart
+          localStorage.removeItem('cart');
+
+          // Đóng modal và hiển thị thông báo thành công
+          modal.style.display = 'none';
+
+          alert(`🎉 Thanh toán thành công!\n\n📧 Mã kích hoạt đã được gửi về email: ${user.email}\n\nVui lòng kiểm tra email và nhập mã để kích hoạt khóa học.`);
+
+          window.location.href = 'my-courses.html';
+
+        } catch (err) {
+          console.error('Order error:', err);
+          alert('❌ Lỗi: ' + err.message);
+          confirmOrderBtn.disabled = false;
+          confirmOrderBtn.textContent = '✅ Xác nhận đã thanh toán';
+        }
+      });
+
+      // Click outside modal to close
+      modal?.addEventListener('click', (e) => {
+        if (e.target === modal) {
+          modal.style.display = 'none';
+        }
+      });
+    })();
+  </script>
+
+  <script src="js/components.js"></script>
+  <script src="js/auth.js"></script>
+</body>
+
+</html>

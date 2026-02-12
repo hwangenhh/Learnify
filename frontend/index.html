@@ -1,0 +1,905 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Learnify - Học kỹ năng quan trọng</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <!-- Flaticon UIcons -->
+  <link rel="stylesheet" href="https://cdn-uicons.flaticon.com/uicons-regular-rounded/css/uicons-regular-rounded.css">
+  <style>
+    :root {
+      --brand-1: #6a11cb;
+      --brand-2: #2575fc;
+      --ink: #0f172a;
+      --muted: #6b7280;
+      --line: #e5e7eb;
+      --bg: #f8fafc;
+      --yellow: #facc15;
+      --orange: #f97316;
+      --green: #22c55e;
+      --pink: #ec4899;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      color: var(--ink);
+      background: #fff;
+      line-height: 1.6;
+    }
+
+    .container {
+      width: 90%;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    #userWidget {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    /* ========== HERO ========== */
+    .hero {
+      background: linear-gradient(135deg, #6d28d9 0%, #4f46e5 50%, #2563eb 100%);
+      color: #fff;
+      padding: 4rem 0;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-content {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 3rem;
+      align-items: center;
+    }
+
+    .hero-text h1 {
+      font-size: 2.75rem;
+      font-weight: 800;
+      line-height: 1.2;
+      margin-bottom: 1.5rem;
+    }
+
+    .hero-text h1 .highlight {
+      color: var(--yellow);
+    }
+
+    .hero-text p {
+      font-size: 1.05rem;
+      opacity: 0.9;
+      margin-bottom: 2rem;
+      max-width: 480px;
+    }
+
+    .hero-buttons {
+      display: flex;
+      gap: 1rem;
+      margin-bottom: 2rem;
+    }
+
+    .btn-yellow {
+      background: var(--yellow);
+      color: var(--ink);
+      border: none;
+      padding: 14px 28px;
+      border-radius: 10px;
+      font-weight: 700;
+      cursor: pointer;
+      font-size: 1rem;
+      transition: transform 0.2s;
+    }
+
+    .btn-yellow:hover {
+      transform: translateY(-2px);
+    }
+
+    .btn-outline-white {
+      background: transparent;
+      color: #fff;
+      border: 2px solid rgba(255, 255, 255, 0.5);
+      padding: 12px 26px;
+      border-radius: 10px;
+      font-weight: 600;
+      cursor: pointer;
+      font-size: 1rem;
+      transition: all 0.2s;
+    }
+
+    .btn-outline-white:hover {
+      background: rgba(255, 255, 255, 0.1);
+      border-color: #fff;
+    }
+
+    .hero-stats {
+      display: flex;
+      gap: 2.5rem;
+    }
+
+    .hero-stat {
+      text-align: left;
+    }
+
+    .hero-stat strong {
+      font-size: 1.5rem;
+      font-weight: 800;
+      display: block;
+    }
+
+    .hero-stat span {
+      opacity: 0.8;
+      font-size: 0.9rem;
+    }
+
+    .hero-image {
+      display: flex;
+      justify-content: center;
+    }
+
+    .hero-image img {
+      max-width: 100%;
+      border-radius: 16px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.3);
+    }
+
+    /* ========== CATEGORIES ========== */
+    .categories {
+      padding: 5rem 0;
+      background: #fff;
+    }
+
+    .section-title {
+      text-align: center;
+      margin-bottom: 3rem;
+    }
+
+    .section-title h2 {
+      font-size: 2rem;
+      font-weight: 800;
+      margin-bottom: 0.5rem;
+    }
+
+    .section-title p {
+      color: var(--muted);
+    }
+
+    .category-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 1.5rem;
+    }
+
+    .category-card {
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 2rem;
+      text-align: left;
+      transition: transform 0.3s, box-shadow 0.3s;
+      cursor: pointer;
+    }
+
+    .category-card:hover {
+      transform: translateY(-8px);
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+    }
+
+    .category-icon {
+      width: 56px;
+      height: 56px;
+      border-radius: 14px;
+      display: grid;
+      place-items: center;
+      font-size: 24px;
+      margin-bottom: 1.25rem;
+    }
+
+    .category-icon.tech {
+      background: linear-gradient(135deg, #6366f1, #8b5cf6);
+      color: #fff;
+    }
+
+    .category-icon.business {
+      background: linear-gradient(135deg, #f97316, #facc15);
+      color: #fff;
+    }
+
+    .category-icon.design {
+      background: linear-gradient(135deg, #ec4899, #f43f5e);
+      color: #fff;
+    }
+
+    .category-icon.personal {
+      background: linear-gradient(135deg, #06b6d4, #3b82f6);
+      color: #fff;
+    }
+
+    .category-card h3 {
+      font-size: 1.1rem;
+      font-weight: 700;
+      margin-bottom: 0.5rem;
+    }
+
+    .category-card p {
+      color: var(--muted);
+      font-size: 0.9rem;
+      margin-bottom: 1rem;
+    }
+
+    .category-count {
+      color: var(--brand-2);
+      font-weight: 600;
+      font-size: 0.9rem;
+    }
+
+    /* ========== FEATURED COURSES ========== */
+    .featured {
+      padding: 5rem 0;
+      background: var(--bg);
+    }
+
+    .section-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 2rem;
+    }
+
+    .section-header h2 {
+      font-size: 1.75rem;
+      font-weight: 800;
+    }
+
+    .section-header p {
+      color: var(--muted);
+      margin-top: 0.25rem;
+    }
+
+    .view-all {
+      color: var(--brand-2);
+      text-decoration: none;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .course-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1.5rem;
+    }
+
+    .course-card {
+      background: #fff;
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.06);
+      transition: transform 0.3s, box-shadow 0.3s;
+      cursor: pointer;
+    }
+
+    .course-card:hover {
+      transform: translateY(-8px);
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.12);
+    }
+
+    .course-thumb {
+      position: relative;
+      height: 180px;
+      overflow: hidden;
+    }
+
+    .course-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .course-badge {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      text-transform: uppercase;
+    }
+
+    .badge-tech {
+      background: #6366f1;
+      color: #fff;
+    }
+
+    .badge-design {
+      background: #ec4899;
+      color: #fff;
+    }
+
+    .badge-marketing {
+      background: #22c55e;
+      color: #fff;
+    }
+
+    .course-rating {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      background: rgba(0, 0, 0, 0.7);
+      color: #fff;
+      padding: 4px 8px;
+      border-radius: 6px;
+      font-size: 0.85rem;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .course-body {
+      padding: 1.25rem;
+    }
+
+    .course-body h3 {
+      font-size: 1.1rem;
+      font-weight: 700;
+      margin-bottom: 0.5rem;
+      line-height: 1.4;
+    }
+
+    .course-body p {
+      color: var(--muted);
+      font-size: 0.9rem;
+      margin-bottom: 1rem;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .course-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-top: 1rem;
+      border-top: 1px solid var(--line);
+    }
+
+    .instructor {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .instructor img {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      object-fit: cover;
+    }
+
+    .instructor span {
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .course-price {
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: var(--brand-2);
+    }
+
+    /* ========== STATS BAR ========== */
+    .stats-bar {
+      background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+      padding: 3rem 0;
+      color: #fff;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      text-align: center;
+      gap: 2rem;
+    }
+
+    .stat-item strong {
+      font-size: 2.5rem;
+      font-weight: 800;
+      display: block;
+      margin-bottom: 0.25rem;
+    }
+
+    .stat-item span {
+      opacity: 0.9;
+      font-size: 0.95rem;
+    }
+
+    /* ========== TESTIMONIALS ========== */
+    .testimonials {
+      padding: 5rem 0;
+      background: #fff;
+    }
+
+    .testimonial-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1.5rem;
+    }
+
+    .testimonial-card {
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 2rem;
+    }
+
+    .testimonial-stars {
+      color: var(--yellow);
+      font-size: 1.1rem;
+      margin-bottom: 1rem;
+    }
+
+    .testimonial-card blockquote {
+      font-size: 0.95rem;
+      color: var(--muted);
+      line-height: 1.7;
+      margin-bottom: 1.5rem;
+      font-style: italic;
+    }
+
+    .testimonial-author {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .testimonial-author img {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      object-fit: cover;
+    }
+
+    .testimonial-author strong {
+      display: block;
+      font-size: 0.95rem;
+    }
+
+    .testimonial-author span {
+      color: var(--muted);
+      font-size: 0.85rem;
+    }
+
+    /* ========== CTA ========== */
+    .cta {
+      background: linear-gradient(135deg, #6d28d9 0%, #4f46e5 50%, #2563eb 100%);
+      padding: 5rem 0;
+      text-align: center;
+      color: #fff;
+    }
+
+    .cta h2 {
+      font-size: 2.25rem;
+      font-weight: 800;
+      margin-bottom: 1rem;
+    }
+
+    .cta p {
+      opacity: 0.9;
+      margin-bottom: 2rem;
+      max-width: 500px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+
+    .cta-buttons {
+      display: flex;
+      gap: 1rem;
+      justify-content: center;
+    }
+
+    /* ========== FOOTER ========== */
+    .footer {
+      background: #0f172a;
+      color: #94a3b8;
+      padding: 4rem 0 2rem;
+    }
+
+    .footer-grid {
+      display: grid;
+      grid-template-columns: 2fr 1fr 1fr 1fr;
+      gap: 3rem;
+      margin-bottom: 3rem;
+    }
+
+    .footer-brand .logo-text {
+      color: #fff;
+      margin-bottom: 1rem;
+      display: block;
+    }
+
+    .footer-brand p {
+      font-size: 0.9rem;
+      line-height: 1.7;
+    }
+
+    .footer h4 {
+      color: #fff;
+      font-size: 1rem;
+      font-weight: 700;
+      margin-bottom: 1.25rem;
+    }
+
+    .footer ul {
+      list-style: none;
+    }
+
+    .footer ul li {
+      margin-bottom: 0.75rem;
+    }
+
+    .footer ul a {
+      color: #94a3b8;
+      text-decoration: none;
+      font-size: 0.9rem;
+      transition: color 0.2s;
+    }
+
+    .footer ul a:hover {
+      color: #fff;
+    }
+
+    .footer-bottom {
+      text-align: center;
+      padding-top: 2rem;
+      border-top: 1px solid #1e293b;
+      font-size: 0.9rem;
+    }
+
+    /* ========== RESPONSIVE ========== */
+    @media (max-width: 1024px) {
+      .category-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .course-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .testimonial-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .footer-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (max-width: 768px) {
+      .hero-content {
+        grid-template-columns: 1fr;
+        text-align: center;
+      }
+
+      .hero-text p {
+        margin-left: auto;
+        margin-right: auto;
+      }
+
+      .hero-buttons {
+        justify-content: center;
+      }
+
+      .hero-stats {
+        justify-content: center;
+      }
+
+      .hero-image {
+        display: none;
+      }
+
+      .nav-menu {
+        display: none;
+      }
+
+      .category-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .course-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .stats-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- Header Placeholder -->
+  <div id="header-placeholder"></div>
+
+  <!-- Hero -->
+  <section class="hero">
+    <div class="container hero-content">
+      <div class="hero-text">
+        <h1>Học Những Kỹ Năng <span class="highlight">Quan Trọng</span></h1>
+        <p>Tham gia cùng hàng triệu học viên trên toàn thế giới và nâng cao kỹ năng với các khóa học chất lượng. Từ lập
+          trình đến thiết kế, kinh doanh đến phát triển bản thân.</p>
+        <div class="hero-buttons">
+          <button class="btn-yellow" onclick="location.href='courses.html'">Bắt đầu học ngay</button>
+          <button class="btn-outline-white" onclick="location.href='courses.html'">Xem khóa học</button>
+        </div>
+        <div class="hero-stats">
+          <div class="hero-stat">
+            <strong>50K+</strong>
+            <span>Học viên</span>
+          </div>
+          <div class="hero-stat">
+            <strong>1,200+</strong>
+            <span>Khóa học</span>
+          </div>
+          <div class="hero-stat">
+            <strong>95%</strong>
+            <span>Tỷ lệ thành công</span>
+          </div>
+        </div>
+      </div>
+      <div class="hero-image">
+        <img src="https://images.unsplash.com/photo-1522202176988-66273c2fd55f?w=600&h=400&fit=crop"
+          alt="Học trực tuyến">
+      </div>
+    </div>
+  </section>
+
+  <!-- Categories -->
+  <section class="categories">
+    <div class="container">
+      <div class="section-title">
+        <h2>Khám Phá Danh Mục</h2>
+        <p>Tìm kiếm khóa học phù hợp với nhiều lĩnh vực khác nhau</p>
+      </div>
+      <div class="category-grid" id="categoryList">
+        <!-- Categories will be loaded here -->
+        <div class="category-card">
+          <p>Đang tải danh mục...</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', async () => {
+      try {
+        const res = await fetch('/api/categories');
+        if (!res.ok) throw new Error('Failed to load categories');
+        const categories = await res.json();
+
+        const container = document.getElementById('categoryList');
+        if (!container) return; // Should not happen
+
+        if (categories.length === 0) {
+          container.innerHTML = '<p class="text-center col-span-4">Chưa có danh mục nào.</p>';
+          return;
+        }
+
+        container.innerHTML = categories.map(cat => {
+          // Simple icon mapping based on keywords
+          let iconClass = 'tech';
+          let iconSymbol = '🎓'; // Default icon
+
+          const nameLower = cat.name.toLowerCase();
+          if (nameLower.includes('kinh doanh') || nameLower.includes('business') || nameLower.includes('tài chính')) {
+            iconClass = 'business';
+            iconSymbol = '📊';
+          } else if (nameLower.includes('thiết kế') || nameLower.includes('design') || nameLower.includes('đồ họa')) {
+            iconClass = 'design';
+            iconSymbol = '🎨';
+          } else if (nameLower.includes('phát triển') || nameLower.includes('kỹ năng') || nameLower.includes('personal')) {
+            iconClass = 'personal';
+            iconSymbol = '🧠';
+          } else if (nameLower.includes('công nghệ') || nameLower.includes('lập trình') || nameLower.includes('it')) {
+            iconClass = 'tech';
+            iconSymbol = '💻';
+          }
+
+          return `
+            <div class="category-card" onclick="window.location.href='courses.html?category=${cat.id}'">
+              <div class="category-icon ${iconClass}">${iconSymbol}</div>
+              <h3>${cat.name}</h3>
+              <p>${cat.description || ''}</p>
+              <span class="category-count">${cat.course_count} khóa học</span>
+            </div>
+            `;
+        }).join('');
+
+      } catch (err) {
+        console.error('Error loading categories:', err);
+        const container = document.getElementById('categoryList');
+        if (container) container.innerHTML = '<p style="color:red">Không thể tải danh mục.</p>';
+      }
+    });
+  </script>
+  </div>
+  </section>
+
+  <!-- Featured Courses -->
+  <section class="featured">
+    <div class="container">
+      <div class="section-header">
+        <div>
+          <h2>Khóa Học Nổi Bật</h2>
+          <p>Được chọn lọc bởi đội ngũ chuyên gia</p>
+        </div>
+        <a href="courses.html" class="view-all">Xem tất cả →</a>
+      </div>
+      <div id="courseGrid" class="course-grid">
+        <div class="course-card">
+          <div class="course-body">
+            <p>Đang tải khóa học...</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <script>
+    // Load Featured Courses
+    document.addEventListener('DOMContentLoaded', async () => {
+      try {
+        const res = await fetch('/api/courses/featured?limit=3'); // Lấy top 3 nổi bật
+        if (!res.ok) throw new Error('Failed to fetch featured courses');
+        const courses = await res.json();
+
+        const container = document.getElementById('courseGrid');
+        if (!container) return;
+
+        if (courses.length === 0) {
+          container.innerHTML = '<p style="text-align:center; grid-column: 1/-1;">Chưa có khóa học nổi bật nào.</p>';
+          return;
+        }
+
+        container.innerHTML = courses.map(c => {
+          const price = new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(c.price);
+          // Fallback image handling could be better
+          const thumb = c.cover_image && c.cover_image.startsWith('http') ? c.cover_image : '/HINH_ANH/E_learning.jpg';
+
+          return `
+                <div class="course-card" onclick="window.location.href='course-detail.html?id=${c.id}'">
+                  <div class="course-thumb">
+                    <img src="${thumb}" alt="${c.title}" onerror="this.src='/HINH_ANH/E_learning.jpg'">
+                    <span class="course-badge badge-tech">Nổi bật</span>
+                    <span class="course-rating">⭐ ${c.avg_rating > 0 ? parseFloat(c.avg_rating).toFixed(1) : '5.0'}</span>
+                  </div>
+                  <div class="course-body">
+                    <h3 style="overflow: hidden; text-overflow: ellipsis; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; min-height: 3.2em;">${c.title}</h3>
+                    <p>${c.description || 'Mô tả khóa học đang cập nhật'}</p>
+                    <div class="course-footer">
+                      <div class="instructor">
+                        <img src="https://ui-avatars.com/api/?name=${encodeURIComponent(c.teacher_name)}&background=random" alt="">
+                        <span>${c.teacher_name}</span>
+                      </div>
+                      <span class="course-price">${price}</span>
+                    </div>
+                  </div>
+                </div>
+                `;
+        }).join('');
+
+      } catch (err) {
+        console.error('Error loading featured courses:', err);
+      }
+    });
+  </script>
+  </div>
+  </section>
+
+  <!-- Stats Bar -->
+  <section class="stats-bar">
+    <div class="container">
+      <div class="stats-grid">
+        <div class="stat-item">
+          <strong>50,000+</strong>
+          <span>Học viên đang học</span>
+        </div>
+        <div class="stat-item">
+          <strong>1,200+</strong>
+          <span>Khóa học trực tuyến</span>
+        </div>
+        <div class="stat-item">
+          <strong>500+</strong>
+          <span>Giảng viên chuyên gia</span>
+        </div>
+        <div class="stat-item">
+          <strong>95%</strong>
+          <span>Tỷ lệ hoàn thành</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Testimonials -->
+  <section class="testimonials">
+    <div class="container">
+      <div class="section-title">
+        <h2>Học Viên Nói Gì Về Chúng Tôi</h2>
+        <p>Phản hồi thực tế từ cộng đồng học tập</p>
+      </div>
+      <div class="testimonial-grid">
+        <div class="testimonial-card">
+          <div class="testimonial-stars">★★★★★</div>
+          <blockquote>"Các khóa học được thiết kế rất chuyên nghiệp và giảng viên rất tận tâm. Tôi đã học được rất nhiều
+            chỉ trong 3 tháng!"</blockquote>
+          <div class="testimonial-author">
+            <img src="https://ui-avatars.com/api/?name=Hoang+Minh&background=random" alt="">
+            <div>
+              <strong>Hoàng Minh</strong>
+              <span>Lập trình viên Web</span>
+            </div>
+          </div>
+        </div>
+        <div class="testimonial-card">
+          <div class="testimonial-stars">★★★★★</div>
+          <blockquote>"Learnify đã giúp tôi chuyển từ marketing sang thiết kế UX. Các dự án thực tế và sự hướng dẫn của
+            mentor tạo nên sự khác biệt."</blockquote>
+          <div class="testimonial-author">
+            <img src="https://ui-avatars.com/api/?name=Thu+Huong&background=random" alt="">
+            <div>
+              <strong>Thu Hương</strong>
+              <span>Nhà thiết kế UX</span>
+            </div>
+          </div>
+        </div>
+        <div class="testimonial-card">
+          <div class="testimonial-stars">★★★★★</div>
+          <blockquote>"Sự linh hoạt học theo tốc độ riêng cùng với quyền truy cập vào giảng viên chuyên gia là điều tôi
+            cần cho lịch trình bận rộn."</blockquote>
+          <div class="testimonial-author">
+            <img src="https://ui-avatars.com/api/?name=Duc+Anh&background=random" alt="">
+            <div>
+              <strong>Đức Anh</strong>
+              <span>Quản lý sản phẩm</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <section class="cta">
+    <div class="container">
+      <h2>Sẵn Sàng Bắt Đầu Hành Trình Học Tập?</h2>
+      <p>Tham gia cùng hàng ngàn học viên đang thay đổi sự nghiệp với Learnify</p>
+      <div class="cta-buttons">
+        <button class="btn-yellow" onclick="location.href='signup.html'">Đăng ký miễn phí</button>
+        <button class="btn-outline-white" onclick="location.href='courses.html'">Xem bảng giá</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer Placeholder -->
+  <div id="footer-placeholder"></div>
+
+  <script src="js/components.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/chatbot.js"></script>
+</body>
+
+</html>

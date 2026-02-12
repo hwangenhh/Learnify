@@ -1,0 +1,193 @@
+/* ===== Chatbot Floating Widget - Learnify ===== */
+
+:root {
+    --cb-primary: #6a11cb;
+    --cb-primary-2: #2575fc;
+    --cb-ink: #0f172a;
+    --cb-line: #e5e7eb;
+    --cb-bg: #ffffff;
+}
+
+.cb-launcher {
+    position: fixed;
+    right: 22px;
+    bottom: 22px;
+    z-index: 9999;
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    background: linear-gradient(135deg, var(--cb-primary), var(--cb-primary-2));
+    color: #fff;
+    border: none;
+    box-shadow: 0 10px 25px rgba(37, 117, 252, .35);
+    cursor: pointer;
+    font-size: 22px;
+    transition: transform 0.2s;
+}
+
+.cb-launcher:hover {
+    transform: scale(1.05);
+}
+
+.cb-badge {
+    position: absolute;
+    top: -6px;
+    right: -6px;
+    min-width: 20px;
+    height: 20px;
+    padding: 0 6px;
+    border-radius: 10px;
+    background: #ef4444;
+    color: #fff;
+    font-size: 12px;
+    display: grid;
+    place-items: center;
+}
+
+.cb-panel {
+    position: fixed;
+    right: 22px;
+    bottom: 90px;
+    z-index: 9999;
+    width: 340px;
+    max-height: 70vh;
+    display: none;
+    flex-direction: column;
+    background: var(--cb-bg);
+    border: 1px solid var(--cb-line);
+    border-radius: 16px;
+    box-shadow: 0 18px 36px rgba(16, 24, 40, .18);
+    overflow: hidden;
+}
+
+.cb-header {
+    padding: 12px 14px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: linear-gradient(135deg, var(--cb-primary), var(--cb-primary-2));
+    color: #fff;
+}
+
+.cb-header .cb-title {
+    font-weight: 800;
+}
+
+.cb-header .cb-actions {
+    margin-left: auto;
+    display: flex;
+    gap: 6px;
+}
+
+.cb-header button {
+    background: rgba(255, 255, 255, .2);
+    border: 0;
+    color: #fff;
+    width: 28px;
+    height: 28px;
+    border-radius: 8px;
+    cursor: pointer;
+}
+
+.cb-body {
+    padding: 12px;
+    overflow: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    flex: 1;
+}
+
+.cb-msg {
+    display: flex;
+    gap: 8px;
+    align-items: flex-end;
+}
+
+.cb-msg.bot .bubble {
+    background: #f3f4f6;
+    color: var(--cb-ink);
+}
+
+.cb-msg.user {
+    justify-content: flex-end;
+}
+
+.cb-msg.user .bubble {
+    background: #e0ecff;
+}
+
+.bubble {
+    max-width: 80%;
+    padding: 10px 12px;
+    border-radius: 12px;
+    line-height: 1.4;
+    font-size: 14px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, .06);
+}
+
+.cb-footer {
+    border-top: 1px solid var(--cb-line);
+    padding: 10px;
+    display: flex;
+    gap: 8px;
+}
+
+.cb-input {
+    flex: 1;
+    border: 1px solid var(--cb-line);
+    border-radius: 10px;
+    padding: 10px 12px;
+    outline: none;
+    font-family: inherit;
+}
+
+.cb-send {
+    background: var(--cb-ink);
+    color: #fff;
+    border: 0;
+    border-radius: 10px;
+    padding: 10px 12px;
+    cursor: pointer;
+    font-weight: 600;
+}
+
+.cb-send:hover {
+    background: #1f2937;
+}
+
+.cb-sugg {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.cb-chip {
+    background: #f3f4f6;
+    border: 1px solid var(--cb-line);
+    color: #111827;
+    border-radius: 999px;
+    padding: 6px 10px;
+    font-size: 12px;
+    cursor: pointer;
+    transition: background 0.2s;
+}
+
+.cb-chip:hover {
+    background: #e5e7eb;
+}
+
+@media (max-width: 480px) {
+    .cb-panel {
+        right: 10px;
+        left: 10px;
+        width: auto;
+    }
+
+    .cb-launcher {
+        right: 15px;
+        bottom: 15px;
+    }
+}

@@ -1,0 +1,1426 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tương tác & Quản lý học viên | Learnify</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn-uicons.flaticon.com/uicons-regular-rounded/css/uicons-regular-rounded.css">
+    <style>
+        :root {
+            --brand-1: #6a11cb;
+            --brand-2: #2575fc;
+            --sidebar-width: 260px;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #fafafa;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        /* ========== SIDEBAR ========== */
+        .sidebar {
+            position: fixed;
+            left: 0;
+            top: 0;
+            width: var(--sidebar-width);
+            height: 100vh;
+            background: #fff;
+            border-right: 1px solid #dbdbdb;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            z-index: 100;
+        }
+
+        .sidebar-logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 10px 12px;
+            margin-bottom: 30px;
+            text-decoration: none;
+        }
+
+        .sidebar-logo img {
+            width: 36px;
+            height: 36px;
+        }
+
+        .sidebar-logo span {
+            font-size: 1.5rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, var(--brand-1), var(--brand-2));
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .sidebar-menu {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .menu-item {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            padding: 14px 16px;
+            border-radius: 12px;
+            text-decoration: none;
+            color: #262626;
+            font-size: 1rem;
+            transition: all 0.2s;
+        }
+
+        .menu-item:hover {
+            background: #f5f5f5;
+        }
+
+        .menu-item.active {
+            background: linear-gradient(135deg, #667eea15, #764ba215);
+            font-weight: 700;
+        }
+
+        .menu-icon {
+            font-size: 1.5rem;
+            width: 28px;
+            text-align: center;
+        }
+
+        .sidebar-footer {
+            padding-top: 20px;
+            border-top: 1px solid #dbdbdb;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px;
+            border-radius: 12px;
+            cursor: pointer;
+        }
+
+        .user-info:hover {
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        /* Dropdown Menu */
+        .user-dropdown {
+            position: absolute;
+            bottom: 100%;
+            left: 0;
+            width: 100%;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 -4px 12px rgba(0, 0, 0, 0.15);
+            padding: 8px 0;
+            display: none;
+            z-index: 100;
+            margin-bottom: 12px;
+            animation: slideUp 0.2s ease-out;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .user-dropdown.show {
+            display: block;
+        }
+
+        .dropdown-item {
+            padding: 12px 20px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            color: #333;
+            font-size: 0.95rem;
+            cursor: pointer;
+            transition: background 0.2s;
+            text-decoration: none;
+        }
+
+        .dropdown-item:hover {
+            background: #f3f4f6;
+        }
+
+        .dropdown-item.logout {
+            color: #ef4444;
+            border-top: 1px solid #eee;
+        }
+
+        .dropdown-item i {
+            font-size: 1.2rem;
+            width: 24px;
+            text-align: center;
+        }
+
+        .sidebar.collapsed .sidebar-footer {
+            padding: 20px 10px;
+        }
+
+        .user-avatar {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--brand-1), var(--brand-2));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #fff;
+            font-weight: 700;
+        }
+
+        .user-name {
+            font-weight: 600;
+            font-size: 0.95rem;
+        }
+
+        .user-role {
+            font-size: 0.8rem;
+            color: #8e8e8e;
+        }
+
+        /* ========== MAIN CONTENT ========== */
+        .main-content {
+            margin-left: var(--sidebar-width);
+            padding: 30px 40px;
+            min-height: 100vh;
+        }
+
+        .page-header {
+            margin-bottom: 30px;
+        }
+
+        .page-title {
+            font-size: 1.75rem;
+            font-weight: 700;
+            color: #262626;
+        }
+
+        .page-subtitle {
+            color: #8e8e8e;
+            margin-top: 4px;
+        }
+
+        /* Tabs */
+        .tabs-container {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 30px;
+            background: #fff;
+            padding: 8px;
+            border-radius: 14px;
+            border: 1px solid #dbdbdb;
+        }
+
+        .tab-btn {
+            flex: 1;
+            padding: 14px 20px;
+            border: none;
+            background: transparent;
+            border-radius: 10px;
+            font-weight: 600;
+            font-size: 0.95rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            transition: all 0.2s;
+            color: #666;
+        }
+
+        .tab-btn:hover {
+            background: #f5f5f5;
+        }
+
+        .tab-btn.active {
+            background: linear-gradient(135deg, var(--brand-1), var(--brand-2));
+            color: #fff;
+        }
+
+        .tab-btn .badge {
+            background: #ef4444;
+            color: #fff;
+            padding: 2px 8px;
+            border-radius: 10px;
+            font-size: 0.75rem;
+        }
+
+        .tab-btn.active .badge {
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        /* Content Card */
+        .content-card {
+            background: #fff;
+            border: 1px solid #dbdbdb;
+            border-radius: 16px;
+            margin-bottom: 20px;
+            overflow: hidden;
+        }
+
+        .card-header {
+            padding: 16px 20px;
+            border-bottom: 1px solid #efefef;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .card-header h3 {
+            font-size: 1rem;
+            font-weight: 700;
+        }
+
+        .card-body {
+            padding: 20px;
+        }
+
+        /* Q&A Card */
+        .qa-item {
+            padding: 20px;
+            border-bottom: 1px solid #efefef;
+        }
+
+        .qa-item:last-child {
+            border-bottom: none;
+        }
+
+        .qa-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+
+        .qa-course {
+            font-size: 0.85rem;
+            color: var(--brand-1);
+            font-weight: 600;
+        }
+
+        .qa-time {
+            font-size: 0.8rem;
+            color: #8e8e8e;
+        }
+
+        .qa-student {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 12px;
+        }
+
+        .qa-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: #efefef;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            color: #666;
+        }
+
+        .qa-name {
+            font-weight: 600;
+        }
+
+        .qa-question {
+            background: #f8fafc;
+            padding: 16px;
+            border-radius: 12px;
+            margin-bottom: 16px;
+            line-height: 1.6;
+        }
+
+        .qa-reply-form {
+            display: flex;
+            gap: 12px;
+        }
+
+        .qa-reply-form textarea {
+            flex: 1;
+            padding: 12px;
+            border: 1px solid #dbdbdb;
+            border-radius: 10px;
+            resize: none;
+            height: 80px;
+        }
+
+        .btn-send {
+            padding: 12px 24px;
+            background: linear-gradient(135deg, var(--brand-1), var(--brand-2));
+            color: #fff;
+            border: none;
+            border-radius: 10px;
+            font-weight: 600;
+            cursor: pointer;
+            align-self: flex-end;
+        }
+
+        .btn-send:hover {
+            opacity: 0.9;
+        }
+
+        /* Assignment Card */
+        .assignment-item {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            padding: 20px;
+            border-bottom: 1px solid #efefef;
+        }
+
+        .assignment-item:last-child {
+            border-bottom: none;
+        }
+
+        .assignment-info {
+            flex: 1;
+        }
+
+        .assignment-title {
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+
+        .assignment-meta {
+            font-size: 0.85rem;
+            color: #8e8e8e;
+        }
+
+        .assignment-status {
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        .status-pending {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .status-graded {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .btn-grade {
+            padding: 10px 20px;
+            border: 1px solid #dbdbdb;
+            border-radius: 10px;
+            background: #fff;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .btn-grade:hover {
+            background: var(--brand-1);
+            color: #fff;
+            border-color: var(--brand-1);
+        }
+
+        /* Notification Form */
+        .notification-form {
+            max-width: 600px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .form-group select,
+        .form-group input,
+        .form-group textarea {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #dbdbdb;
+            border-radius: 10px;
+            font-size: 0.95rem;
+        }
+
+        .form-group textarea {
+            min-height: 150px;
+            resize: vertical;
+        }
+
+        .btn-notify {
+            padding: 14px 32px;
+            background: linear-gradient(135deg, var(--brand-1), var(--brand-2));
+            color: #fff;
+            border: none;
+            border-radius: 10px;
+            font-weight: 600;
+            cursor: pointer;
+            font-size: 1rem;
+        }
+
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #8e8e8e;
+        }
+
+        .empty-icon {
+            font-size: 4rem;
+            margin-bottom: 20px;
+        }
+
+        /* Answered Badge */
+        .answered-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: #dcfce7;
+            color: #166534;
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+
+        /* Teacher Answer Box */
+        .qa-answer {
+            background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%);
+            border-left: 4px solid var(--brand-2);
+            padding: 16px;
+            border-radius: 0 12px 12px 0;
+            margin-top: 12px;
+        }
+
+        .qa-answer-header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: var(--brand-1);
+        }
+
+        .qa-answer-content {
+            line-height: 1.6;
+            color: #334155;
+        }
+
+        .qa-answer-actions {
+            margin-left: auto;
+            display: flex;
+            gap: 8px;
+        }
+
+        .btn-icon {
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 1rem;
+            color: #64748b;
+            padding: 4px;
+            border-radius: 4px;
+            transition: all 0.2s;
+        }
+
+        .btn-icon:hover {
+            background: rgba(0, 0, 0, 0.05);
+            color: #0f172a;
+        }
+
+        .btn-icon.delete:hover {
+            color: #ef4444;
+            background: #fee2e2;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .sidebar {
+                width: 80px;
+                padding: 15px;
+            }
+
+            .sidebar-logo span,
+            .menu-label,
+            .user-name,
+            .user-role {
+                display: none;
+            }
+
+            .main-content {
+                margin-left: 80px;
+                padding: 20px;
+            }
+
+            .tabs-container {
+                flex-direction: column;
+            }
+        }
+
+        /* Pagination */
+        .pagination-container {
+            padding: 20px;
+            text-align: center;
+            border-top: 1px solid #efefef;
+        }
+
+        .pagination-info {
+            color: #8e8e8e;
+            font-size: 14px;
+            margin-bottom: 16px;
+        }
+
+        .pagination {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 4px;
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        .pagination li {
+            display: inline-block;
+        }
+
+        .pagination .page-btn {
+            min-width: 36px;
+            height: 36px;
+            border: 1px solid #dbdbdb;
+            background: #fff;
+            color: #262626;
+            font-size: 14px;
+            font-weight: 500;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0 10px;
+        }
+
+        .pagination .page-btn:hover:not(:disabled):not(.active) {
+            background: #f5f5f5;
+            border-color: var(--brand-1);
+            color: var(--brand-1);
+        }
+
+        .pagination .page-btn.active {
+            background: linear-gradient(135deg, var(--brand-1), var(--brand-2));
+            color: #fff;
+            border-color: transparent;
+        }
+
+        .pagination .page-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+    </style>
+</head>
+
+<body>
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+        <a href="index.html" class="sidebar-logo">
+            <img src="/HINH_ANH/logo.png" alt="Learnify">
+            <span>Learnify</span>
+        </a>
+
+        <nav class="sidebar-menu">
+            <!-- TEACHER SECTION -->
+            <div id="teacherSection">
+                <a href="teacher-dashboard.html" class="menu-item">
+                    <span class="menu-icon">📊</span>
+                    <span class="menu-label">Thống kê bán hàng</span>
+                </a>
+                <a href="teacher-courses.html" class="menu-item">
+                    <span class="menu-icon">📚</span>
+                    <span class="menu-label">Khóa học</span>
+                </a>
+                <a href="teacher-qa.html" class="menu-item active">
+                    <span class="menu-icon">💬</span>
+                    <span class="menu-label">Q&A</span>
+                </a>
+            </div>
+
+            <!-- ADMIN ONLY SECTION -->
+            <div id="adminSection" style="display: none;">
+                <div class="menu-divider"
+                    style="padding: 15px 12px 5px; font-size: 0.75rem; font-weight: 700; color: #8e8e8e; text-transform: uppercase; letter-spacing: 1px;">
+                    Admin</div>
+                <a href="admin-content.html" class="menu-item">
+                    <span class="menu-icon">📂</span>
+                    <span class="menu-label">Nội dung & Kiểm duyệt</span>
+                </a>
+                <a href="admin-users.html" class="menu-item">
+                    <span class="menu-icon">👥</span>
+                    <span class="menu-label">Quản lý người dùng</span>
+                </a>
+                <!-- <a href="admin-payments.html" class="menu-item">
+                    <span class="menu-icon">💳</span>
+                    <span class="menu-label">Quản lý tài chính</span>
+                </a> -->
+            </div>
+        </nav>
+
+        <div class="sidebar-footer">
+            <div class="user-info" id="userInfoBtn" style="cursor: pointer; position: relative;">
+                <div class="user-avatar" id="userAvatar">T</div>
+                <div>
+                    <div class="user-name" id="userName">Teacher</div>
+                    <div class="user-role">Giảng viên</div>
+                </div>
+                <!-- Dropdown Menu -->
+                <div class="user-dropdown" id="userDropdown">
+                    <div class="dropdown-item" onclick="showProfileInfo()">
+                        <i class="fi fi-rr-user"></i> Thông tin tài khoản
+                    </div>
+                    <div class="dropdown-item logout" onclick="handleLogout()">
+                        <i class="fi fi-rr-sign-out-alt"></i> Đăng xuất
+                    </div>
+                </div>
+            </div>
+        </div>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content">
+        <div class="page-header">
+            <h1 class="page-title">💬 Tương tác & Quản lý học viên</h1>
+            <p class="page-subtitle">Trả lời câu hỏi và gửi thông báo đến học viên</p>
+        </div>
+
+        <!-- Tabs -->
+        <div class="tabs-container">
+            <button class="tab-btn active" data-tab="qa">
+                💬 Hỏi đáp Q&A
+                <span class="badge" id="qaBadge">0</span>
+            </button>
+            <button class="tab-btn" data-tab="notifications">
+                📢 Gửi thông báo
+            </button>
+            <!-- <button class="tab-btn" data-tab="approval">
+                ✅ Duyệt học viên
+                <span class="badge" id="approvalBadge" style="display:none; background:#ef4444;">0</span>
+            </button> -->
+        </div>
+
+        <!-- Tab 1: Q&A -->
+        <div class="tab-content active" id="tab-qa">
+            <div class="content-card">
+                <div class="card-header">
+                    <h3>📩 Câu hỏi chờ trả lời</h3>
+                </div>
+                <div id="qaList">
+                    <div class="empty-state">
+                        <div class="empty-icon">💬</div>
+                        <p>Đang tải câu hỏi...</p>
+                    </div>
+                </div>
+
+                <!-- Pagination -->
+                <div class="pagination-container">
+                    <div class="pagination-info" id="qaPaginationInfo">Hiển thị 0-0 trong tổng số 0 câu hỏi</div>
+                    <ul class="pagination" id="qaPagination"></ul>
+                </div>
+            </div>
+        </div>
+
+
+
+        <!-- Tab 2: Approval (New) -->
+        <div class="tab-content" id="tab-approval">
+            <div class="content-card">
+                <div class="card-header">
+                    <h3>✅ Danh sách học viên chờ duyệt vào lớp</h3>
+                    <button class="btn-primary" onclick="loadPendingEnrollments()"
+                        style="padding: 6px 14px; font-size: 0.85rem; border-radius: 8px; border:none; background: var(--brand-2); color:white; cursor:pointer;">
+                        <i class="fi fi-rr-refresh"></i> Làm mới
+                    </button>
+                </div>
+                <div class="card-body">
+                    <div class="table-container">
+                        <table style="width: 100%; border-collapse: collapse;">
+                            <thead>
+                                <tr style="text-align: left; border-bottom: 2px solid #f0f0f0;">
+                                    <th style="padding: 12px;">Học viên</th>
+                                    <th style="padding: 12px;">Khóa học</th>
+                                    <th style="padding: 12px;">Giá</th>
+                                    <th style="padding: 12px;">Ngày đăng ký</th>
+                                    <th style="padding: 12px;">Hành động</th>
+                                </tr>
+                            </thead>
+                            <tbody id="approvalList"></tbody>
+                        </table>
+                    </div>
+                    <div id="approvalEmpty" class="empty-state" style="display:none">
+                        <div class="empty-icon">✓</div>
+                        <p>Không có yêu cầu nào chờ duyệt</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tab 3: Thông báo -->
+        <div class="tab-content" id="tab-notifications">
+            <div class="content-card">
+                <div class="card-header">
+                    <h3>📢 Gửi thông báo đến học viên</h3>
+                </div>
+                <div class="card-body">
+                    <form class="notification-form" id="notificationForm">
+                        <div class="form-group">
+                            <label>Chọn khóa học</label>
+                            <select id="notifyCourse">
+                                <option value="all">🔔 Tất cả khóa học của tôi</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Tiêu đề thông báo</label>
+                            <input type="text" id="notifyTitle" placeholder="Ví dụ: Cập nhật nội dung bài học mới"
+                                required>
+                        </div>
+                        <div class="form-group">
+                            <label>Nội dung thông báo</label>
+                            <textarea id="notifyContent" placeholder="Nhập nội dung thông báo gửi đến học viên..."
+                                required></textarea>
+                        </div>
+                        <button type="submit" class="btn-notify">
+                            📤 Gửi thông báo
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Logout Confirmation Modal -->
+    <div class="modal fade" id="logoutModal" tabindex="-1" aria-hidden="true" style="z-index: 9999;">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content border-0 shadow-lg" style="border-radius: 20px; overflow: hidden;">
+                <div class="modal-body text-center p-5">
+                    <div class="mb-4">
+                        <div style="font-size: 4rem; margin-bottom: 20px;">🚪</div>
+                        <h3 class="fw-bold">Xác nhận đăng xuất</h3>
+                        <p class="text-muted">Bạn có chắc chắn muốn đăng xuất khỏi hệ thống?</p>
+                    </div>
+                    <div class="d-flex gap-3 justify-content-center">
+                        <button type="button" class="btn btn-light px-4 py-2" data-bs-dismiss="modal"
+                            style="border-radius: 12px; font-weight: 600; min-width: 120px;">Hủy bỏ</button>
+                        <button type="button" class="btn btn-danger px-4 py-2" onclick="confirmLogout()"
+                            style="border-radius: 12px; font-weight: 600; min-width: 120px; background: linear-gradient(135deg, #6a11cb, #2575fc); border: none;">
+                            Đăng xuất
+                        </button>
+                    </div>
+                </div>
+            </div>
+            <!-- Approval Section (Duplicate - Hidden) -->
+            <div class="section-content" id="approvalSection_Duplicate" style="display:none">
+                <div class="panel">
+                    <div class="panel-header">
+                        <h3 class="panel-title">Danh sách chờ duyệt</h3>
+                        <button class="btn-primary" onclick="loadPendingEnrollments()">
+                            <i class="fi fi-rr-refresh"></i> Làm mới
+                        </button>
+                    </div>
+
+                    <div class="table-container">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Học viên</th>
+                                    <th>Khóa học</th>
+                                    <th>Giá</th>
+                                    <th>Thời gian đk</th>
+                                    <th>Hành động</th>
+                                </tr>
+                            </thead>
+                            <tbody id="approvalList">
+                                <!-- Pending enrollments will be loaded here -->
+                            </tbody>
+                        </table>
+                    </div>
+                    <div id="approvalEmpty" class="empty-state" style="display:none">
+                        <div class="empty-icon">✓</div>
+                        <h3>Không có yêu cầu nào chờ duyệt</h3>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="js/auth.js"></script>
+
+    <script>
+        const API_BASE = 'http://localhost:3000/api';
+        let currentUser = null;
+
+        // Pagination for Q&A
+        let allQuestions = [];
+        const QA_PER_PAGE = 10;
+        let currentQAPage = 1;
+
+        document.addEventListener('DOMContentLoaded', () => {
+            checkAuth();
+            setupTabs();
+            loadQuestions();
+            loadCourses();
+            setupNotificationForm();
+        });
+
+        function checkAuth() {
+            currentUser = JSON.parse(localStorage.getItem('user') || '{}');
+            if (!currentUser.id || !['teacher', 'admin'].includes(currentUser.role)) {
+                alert('Bạn không có quyền truy cập trang này!');
+                window.location.href = 'signin.html';
+                return;
+            }
+            document.getElementById('userName').textContent = currentUser.full_name || 'Teacher';
+            document.getElementById('userAvatar').textContent = (currentUser.full_name || 'T').charAt(0).toUpperCase();
+
+            const userRoleEl = document.querySelector('.user-role');
+            const teacherSection = document.getElementById('teacherSection');
+            const adminSection = document.getElementById('adminSection');
+
+            if (currentUser.role === 'admin') {
+                if (userRoleEl) userRoleEl.textContent = 'Quản trị viên';
+                if (adminSection) adminSection.style.display = 'block';
+                if (teacherSection) teacherSection.style.display = 'none';
+            } else {
+                if (userRoleEl) userRoleEl.textContent = 'Giảng viên';
+                if (adminSection) adminSection.style.display = 'none';
+                if (teacherSection) teacherSection.style.display = 'block';
+            }
+        }
+
+        // Tab switching
+        function setupTabs() {
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+                    document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+
+                    btn.classList.add('active');
+                    const targetId = btn.dataset.tab;
+
+                    if (targetId === 'qa') {
+                        document.getElementById('tab-qa').classList.add('active');
+                    } else if (targetId === 'notifications') {
+                        document.getElementById('tab-notifications').classList.add('active');
+                    } else if (targetId === 'approval') {
+                        document.getElementById('tab-approval').classList.add('active');
+                        loadPendingEnrollments();
+                    }
+                });
+            });
+        }
+
+        // --- Approval Logic ---
+        async function loadPendingEnrollments() {
+            const token = localStorage.getItem('token');
+            try {
+                const res = await fetch(`${API_BASE}/enrollments/pending`, {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                if (res.ok) {
+                    const list = await res.json();
+                    renderApprovalList(list);
+                    updateApprovalBadge(list.length);
+                }
+            } catch (err) {
+                console.error("Load pending error", err);
+            }
+        }
+
+        function renderApprovalList(list) {
+            const tbody = document.getElementById('approvalList');
+            const emptyDiv = document.getElementById('approvalEmpty');
+
+            if (list.length === 0) {
+                tbody.innerHTML = '';
+                if (emptyDiv) emptyDiv.style.display = 'block';
+                return;
+            }
+
+            if (emptyDiv) emptyDiv.style.display = 'none';
+            tbody.innerHTML = list.map(item => `
+                <tr style="border-bottom: 1px solid #eee;">
+                    <td style="padding: 12px;">
+                        <div style="font-weight:600">${item.full_name}</div>
+                        <div style="font-size:0.85rem; color:#64748b">${item.email}</div>
+                    </td>
+                    <td style="padding: 12px;">${item.course_title}</td>
+                    <td style="padding: 12px; color:var(--brand-1); font-weight:600">
+                        ${Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(item.price)}
+                    </td>
+                    <td style="padding: 12px;">${getTimeAgo(item.created_at)}</td>
+                    <td style="padding: 12px;">
+                        <button class="btn-primary" style="padding: 6px 16px; font-size: 0.85rem; border-radius: 8px; border:none; background: #059669; color:white; cursor:pointer;" 
+                                onclick="approveEnrollment(${item.id})">
+                            <i class="fi fi-rr-check"></i> Duyệt
+                        </button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function updateApprovalBadge(count) {
+            const badge = document.getElementById('approvalBadge');
+            if (badge) {
+                if (count > 0) {
+                    badge.textContent = count;
+                    badge.style.display = 'inline-block';
+                } else {
+                    badge.style.display = 'none';
+                }
+            }
+        }
+
+        async function approveEnrollment(id) {
+            if (!confirm('Duyệt cho học viên này vào học?')) return;
+
+            const token = localStorage.getItem('token');
+            try {
+                const res = await fetch(`${API_BASE}/enrollments/approve`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${token}`
+                    },
+                    body: JSON.stringify({ enrollmentId: id })
+                });
+
+                if (res.ok) {
+                    showToast('✅ Đã duyệt học viên thành công');
+                    loadPendingEnrollments(); // Reload list
+                } else {
+                    const err = await res.json();
+                    showToast('❌ ' + (err.message || 'Lỗi khi duyệt'), true);
+                }
+            } catch (err) {
+                showToast('❌ Lỗi kết nối', true);
+            }
+        }
+
+        // Load Q&A questions from API
+        async function loadQuestions() {
+            const container = document.getElementById('qaList');
+            const token = localStorage.getItem('token');
+
+            try {
+                const res = await fetch(`${API_BASE}/qa/teacher`, {
+                    headers: {
+                        'Authorization': `Bearer ${token}`
+                    }
+                });
+
+                if (!res.ok) throw new Error('Failed to fetch questions');
+
+                const questions = await res.json();
+
+                // Filter only questions from courses of current teacher
+                allQuestions = questions.filter(q => q.teacher_id === currentUser.id || true);
+
+                if (allQuestions.length === 0) {
+                    container.innerHTML = `
+                        <div class="empty-state">
+                            <div class="empty-icon">✅</div>
+                            <p>Không có câu hỏi nào chờ trả lời!</p>
+                        </div>
+                    `;
+                    document.getElementById('qaBadge').textContent = '0';
+                    document.getElementById('qaPaginationInfo').style.display = 'none';
+                    document.getElementById('qaPagination').innerHTML = '';
+                    return;
+                }
+
+                document.getElementById('qaBadge').textContent = allQuestions.length;
+                currentQAPage = 1;
+                renderQAPage();
+            } catch (err) {
+                console.error('Error loading Q&A:', err);
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-icon">⚠️</div>
+                        <p>Không thể tải câu hỏi. Vui lòng thử lại sau.</p>
+                    </div>
+                `;
+            }
+        }
+
+        function renderQAPage() {
+            const container = document.getElementById('qaList');
+            const totalQuestions = allQuestions.length;
+            const totalPages = Math.ceil(totalQuestions / QA_PER_PAGE);
+
+            if (currentQAPage < 1) currentQAPage = 1;
+            if (currentQAPage > totalPages && totalPages > 0) currentQAPage = totalPages;
+
+            const startIndex = (currentQAPage - 1) * QA_PER_PAGE;
+            const endIndex = Math.min(startIndex + QA_PER_PAGE, totalQuestions);
+            const questionsToShow = allQuestions.slice(startIndex, endIndex);
+
+            container.innerHTML = questionsToShow.map(q => {
+                const timeAgo = getTimeAgo(q.created_at);
+                const studentName = q.student_name || 'Học viên';
+                const hasAnswers = q.answers && q.answers.length > 0;
+                const teacherAnswer = hasAnswers ? q.answers.find(a => a.role === 'teacher' || a.role === 'admin') : null;
+
+                let answerSection = '';
+                if (teacherAnswer) {
+                    answerSection = `
+                        <div class="qa-answer">
+                            <div class="qa-answer-header">
+                                <span>✅ Trả lời bởi: ${teacherAnswer.full_name || 'Giảng viên'}</span>
+                                <div class="qa-answer-actions">
+                                    <button onclick="editAnswer(${teacherAnswer.id}, this)" class="btn-icon" title="Sửa"><i class="fi fi-rr-edit"></i></button>
+                                    <button onclick="deleteAnswer(${teacherAnswer.id})" class="btn-icon delete" title="Xóa"><i class="fi fi-rr-trash"></i></button>
+                                </div>
+                                <span class="answered-badge">Đã trả lời</span>
+                            </div>
+                            <div class="qa-answer-content" id="answer-content-${teacherAnswer.id}">${teacherAnswer.content}</div>
+                        </div>
+                    `;
+                } else {
+                    answerSection = `
+                        <div class="qa-reply-form">
+                            <textarea placeholder="Nhập câu trả lời của bạn..." id="reply-${q.id}"></textarea>
+                            <button class="btn-send" onclick="sendReply(${q.id})">Gửi trả lời</button>
+                        </div>
+                    `;
+                }
+
+                return `
+                <div class="qa-item" data-id="${q.id}">
+                    <div class="qa-meta">
+                        <span class="qa-course">📚 ${q.course_title || 'Khóa học'}</span>
+                        <div style="display: flex; align-items: center; gap: 12px;">
+                            ${teacherAnswer ? '<span class="answered-badge">✅ Đã trả lời</span>' : ''}
+                            <span class="qa-time">${timeAgo}</span>
+                        </div>
+                    </div>
+                    <div class="qa-student">
+                        <div class="qa-avatar">${studentName.charAt(0).toUpperCase()}</div>
+                        <span class="qa-name">${studentName}</span>
+                    </div>
+                    <div class="qa-question">${q.content}</div>
+                    ${answerSection}
+                </div>
+            `}).join('');
+
+            renderQAPagination(totalPages);
+
+            // Update pagination info
+            const paginationInfo = document.getElementById('qaPaginationInfo');
+            if (paginationInfo) {
+                paginationInfo.style.display = 'block';
+                paginationInfo.textContent = `Hiển thị ${startIndex + 1}-${endIndex} trong tổng số ${totalQuestions} câu hỏi`;
+            }
+        }
+
+        function renderQAPagination(totalPages) {
+            const paginationEl = document.getElementById('qaPagination');
+            if (!paginationEl || totalPages <= 1) {
+                paginationEl.innerHTML = '';
+                return;
+            }
+
+            let html = '';
+            html += `<li><button class="page-btn" onclick="goToQAPage(${currentQAPage - 1})" ${currentQAPage === 1 ? 'disabled' : ''}>&lt;</button></li>`;
+
+            for (let i = 1; i <= totalPages; i++) {
+                html += `<li><button class="page-btn ${i === currentQAPage ? 'active' : ''}" onclick="goToQAPage(${i})">${i}</button></li>`;
+            }
+
+            html += `<li><button class="page-btn" onclick="goToQAPage(${currentQAPage + 1})" ${currentQAPage === totalPages ? 'disabled' : ''}>&gt;</button></li>`;
+
+            paginationEl.innerHTML = html;
+        }
+
+        function goToQAPage(page) {
+            currentQAPage = page;
+            renderQAPage();
+            document.getElementById('qaList').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+
+        // Helper function to format time ago
+        function getTimeAgo(dateString) {
+            const now = new Date();
+            const past = new Date(dateString);
+            const diffMs = now - past;
+            const diffMins = Math.floor(diffMs / 60000);
+            const diffHours = Math.floor(diffMs / 3600000);
+            const diffDays = Math.floor(diffMs / 86400000);
+
+            if (diffMins < 1) return 'Vừa xong';
+            if (diffMins < 60) return `${diffMins} phút trước`;
+            if (diffHours < 24) return `${diffHours} giờ trước`;
+            if (diffDays < 7) return `${diffDays} ngày trước`;
+            return past.toLocaleDateString('vi-VN');
+        }
+
+        // Send reply to API
+        async function sendReply(questionId) {
+            const textarea = document.getElementById('reply-' + questionId);
+            const reply = textarea.value.trim();
+            if (!reply) {
+                alert('Vui lòng nhập câu trả lời!');
+                return;
+            }
+
+            const token = localStorage.getItem('token');
+
+            try {
+                const res = await fetch(`${API_BASE}/qa/reply`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${token}`
+                    },
+                    body: JSON.stringify({
+                        questionId: questionId,
+                        content: reply
+                    })
+                });
+
+                if (res.ok) {
+                    // Reload questions to show the answer
+                    loadQuestions();
+                } else {
+                    const err = await res.json();
+                    alert('Lỗi: ' + (err.error || 'Không thể gửi trả lời'));
+                }
+            } catch (err) {
+                console.error('Error sending reply:', err);
+                alert('Lỗi kết nối server');
+            }
+        }
+
+        // Edit Answer
+        async function editAnswer(answerId, btn) {
+            const contentDiv = document.getElementById(`answer-content-${answerId}`);
+            const currentContent = contentDiv.innerText;
+
+            const newContent = prompt("Chỉnh sửa câu trả lời:", currentContent);
+            if (newContent === null || newContent === currentContent) return;
+            if (!newContent.trim()) {
+                alert("Nội dung không được để trống!");
+                return;
+            }
+
+            const token = localStorage.getItem('token');
+            try {
+                const res = await fetch(`${API_BASE}/qa/answers/${answerId}`, {
+                    method: 'PUT',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${token}`
+                    },
+                    body: JSON.stringify({ content: newContent })
+                });
+
+                if (res.ok) {
+                    showToast('✅ Đã cập nhật câu trả lời');
+                    loadQuestions();
+                } else {
+                    showToast('❌ Không thể cập nhật', true);
+                }
+            } catch (e) {
+                console.error(e);
+                showToast('❌ Lỗi kết nối', true);
+            }
+        }
+
+        // Delete Answer
+        async function deleteAnswer(answerId) {
+            if (!confirm("Bạn có chắc chắn muốn xóa câu trả lời này?")) return;
+
+            const token = localStorage.getItem('token');
+            try {
+                const res = await fetch(`${API_BASE}/qa/answers/${answerId}`, {
+                    method: 'DELETE',
+                    headers: {
+                        'Authorization': `Bearer ${token}`
+                    }
+                });
+
+                if (res.ok) {
+                    showToast('✅ Đã xóa câu trả lời');
+                    loadQuestions();
+                } else {
+                    showToast('❌ Không thể xóa', true);
+                }
+            } catch (e) {
+                console.error(e);
+                showToast('❌ Lỗi kết nối', true);
+            }
+        }
+
+        // Load courses for notification dropdown
+        async function loadCourses() {
+            try {
+                const res = await fetch(`${API_BASE}/courses`);
+                if (res.ok) {
+                    let courses = await res.json();
+                    courses = courses.filter(c => c.teacher_id === currentUser.id);
+
+                    const select = document.getElementById('notifyCourse');
+                    courses.forEach(c => {
+                        select.innerHTML += `<option value="${c.id}">${c.title}</option>`;
+                    });
+                }
+            } catch (e) {
+                console.log('Could not load courses');
+            }
+        }
+
+        // Notification form
+        function setupNotificationForm() {
+            document.getElementById('notificationForm').addEventListener('submit', async (e) => {
+                e.preventDefault();
+
+                const courseId = document.getElementById('notifyCourse').value;
+                const title = document.getElementById('notifyTitle').value.trim();
+                const content = document.getElementById('notifyContent').value.trim();
+
+                if (!title || !content) {
+                    showToast('Vui lòng nhập tiêu đề và nội dung thông báo', true);
+                    return;
+                }
+
+                const token = localStorage.getItem('token');
+                const btn = e.target.querySelector('button[type="submit"]');
+                btn.disabled = true;
+                btn.innerHTML = '⏳ Đang gửi...';
+
+                try {
+                    const res = await fetch(`${API_BASE}/notifications/send`, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'Authorization': `Bearer ${token}`
+                        },
+                        body: JSON.stringify({ courseId, title, content })
+                    });
+
+                    const data = await res.json();
+
+                    if (res.ok) {
+                        showToast(`✅ ${data.message}`);
+                        document.getElementById('notificationForm').reset();
+                    } else {
+                        showToast(data.message || 'Lỗi khi gửi thông báo', true);
+                    }
+                } catch (err) {
+                    console.error('Send notification error:', err);
+                    showToast('Lỗi kết nối Server', true);
+                } finally {
+                    btn.disabled = false;
+                    btn.innerHTML = '📤 Gửi thông báo';
+                }
+            });
+        }
+
+        // Toast notification
+        function showToast(msg, isError = false) {
+            const existing = document.getElementById('toast');
+            if (existing) existing.remove();
+
+            const toast = document.createElement('div');
+            toast.id = 'toast';
+            toast.style.cssText = `
+                position: fixed;
+                top: 20px;
+                right: 20px;
+                z-index: 2000;
+                background: ${isError ? '#fee2e2' : '#dcfce7'};
+                color: ${isError ? '#b91c1c' : '#166534'};
+                padding: 16px 24px;
+                border-radius: 12px;
+                font-weight: 600;
+                box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+                animation: slideIn 0.3s ease;
+            `;
+            toast.textContent = msg;
+            document.body.appendChild(toast);
+
+            setTimeout(() => toast.remove(), 4000);
+        }
+
+        // Dropdown Toggle
+        const userInfoBtn = document.getElementById('userInfoBtn');
+        const userDropdown = document.getElementById('userDropdown');
+
+        if (userInfoBtn && userDropdown) {
+            userInfoBtn.addEventListener('click', (e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                userDropdown.classList.toggle('show');
+            });
+
+            // Close dropdown when clicking outside
+            document.addEventListener('click', (e) => {
+                if (!userInfoBtn.contains(e.target)) {
+                    userDropdown.classList.remove('show');
+                }
+            });
+        }
+
+        // Show Profile Info
+        function showProfileInfo() {
+            window.location.href = 'teacher-profile.html';
+        }
+
+        function handleLogout() {
+            const logoutModal = new bootstrap.Modal(document.getElementById('logoutModal'));
+            logoutModal.show();
+        }
+
+        function confirmLogout() {
+            localStorage.removeItem('token');
+            localStorage.removeItem('user');
+            window.location.href = 'signin.html';
+        }
+    </script>
+</body>
+
+</html>
